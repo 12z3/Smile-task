@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Настроение">
+<meta name="theme-color" content="#1D9E75">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<title>Дневник на настроението</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f9f8f5;--surface:#fff;--border:rgba(0,0,0,.1);
+  --text:#1a1a18;--muted:#888780;
+  --accent:#1D9E75;--accent-light:#E1F5EE;--accent-mid:#5DCAA5;
+  --warn:#BA7517;--warn-light:#FFF3DC;
+  --low:#378ADD;--low-light:#EEF6FF;
+  --radius:10px;--radius-lg:14px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1a1a18;--surface:#252523;--border:rgba(255,255,255,.12);
+  --text:#f0ede6;--muted:#6b6a65;
+  --accent:#5DCAA5;--accent-light:#063d2c;--accent-mid:#1D9E75;
+  --warn:#EF9F27;--warn-light:#3a2600;
+  --low:#85B7EB;--low-light:#0c2540;
+}}
+html,body{height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;
+  font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none}
+
+#app{display:flex;flex-direction:column;min-height:100dvh;max-width:900px;margin:0 auto}
+
+/* Top bar */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(14px + var(--safe-top)) 18px 10px;
+  border-bottom:.5px solid var(--border);background:var(--surface);
+  position:sticky;top:0;z-index:10;gap:10px;flex-wrap:wrap
+}
+.topbar-title{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.topbar-sub{font-size:12px;color:var(--muted)}
+.week-nav{display:flex;align-items:center;gap:6px}
+.nav-btn{background:transparent;border:.5px solid var(--border);border-radius:8px;
+  color:var(--text);cursor:pointer;font-size:13px;padding:5px 11px;
+  -webkit-appearance:none;touch-action:manipulation}
+.nav-btn:active{background:var(--border)}
+.week-lbl{font-size:13px;font-weight:500;min-width:160px;text-align:center}
+
+/* Content */
+.content{flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:14px;
+  padding-bottom:calc(18px + var(--safe-bot))}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:500px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);border:.5px solid var(--border);
+  border-radius:var(--radius);padding:10px 12px}
+.stat-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.04em;margin-bottom:3px}
+.stat-val{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.c-good{color:var(--accent)}.c-mid{color:var(--warn)}.c-low{color:var(--low)}.c-muted{color:var(--muted)}
+
+/* Grid */
+.grid-card{background:var(--surface);border:.5px solid var(--border);
+  border-radius:var(--radius-lg);overflow:auto;-webkit-overflow-scrolling:touch}
+.grid-table{width:100%;border-collapse:collapse;min-width:560px}
+.grid-table th{font-size:11px;font-weight:500;color:var(--muted);
+  padding:7px 5px;text-align:center;border-bottom:.5px solid var(--border)}
+.grid-table th:first-child{text-align:left;padding-left:12px;min-width:56px}
+.grid-table td{padding:3px 5px;text-align:center;border-bottom:.5px solid var(--border)}
+.grid-table td:first-child{font-size:12px;color:var(--muted);
+  text-align:left;padding-left:12px}
+.grid-table tr:last-child td{border-bottom:none;font-weight:600;font-size:13px;
+  background:var(--accent-light);color:var(--accent)}
+.grid-table tr:last-child td:first-child{color:var(--accent)}
+.cell{width:40px;height:32px;border:.5px solid var(--border);border-radius:6px;
+  background:transparent;color:var(--text);font-size:14px;font-weight:600;
+  text-align:center;outline:none;-webkit-appearance:none;
+  transition:border-color .15s,background .15s}
+.cell:focus{border-color:var(--accent-mid);background:var(--accent-light)}
+.cell.filled{background:var(--accent-light);border-color:var(--accent-mid);color:var(--accent)}
+.cell.mid-val{background:var(--warn-light);border-color:var(--warn);color:var(--warn)}
+.cell.low-val{background:var(--low-light);border-color:var(--low);color:var(--low)}
+
+/* Two col */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.two-col{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:.5px solid var(--border);
+  border-radius:var(--radius-lg);padding:14px 16px}
+.panel-title{font-size:11px;font-weight:500;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+
+/* Quick entry */
+.field-lbl{font-size:12px;color:var(--muted);margin-bottom:4px}
+select{width:100%;border:.5px solid var(--border);border-radius:8px;
+  background:var(--surface);color:var(--text);padding:8px 10px;
+  font-size:14px;-webkit-appearance:none;outline:none;margin-bottom:10px}
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+.slider-num{font-size:18px;font-weight:600;min-width:22px;
+  text-align:right;color:var(--accent)}
+.scale-hint{display:flex;justify-content:space-between;
+  font-size:10px;color:var(--muted);margin-bottom:10px}
+.save-btn{width:100%;padding:10px;background:var(--accent);border:none;
+  border-radius:9px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;
+  -webkit-appearance:none;touch-action:manipulation;letter-spacing:-.01em}
+.save-btn:active{opacity:.85}
+.toast{font-size:12px;color:var(--accent);text-align:center;
+  height:16px;margin-top:6px;transition:opacity .3s}
+
+/* Chart */
+.chart-wrap{position:relative;width:100%;height:180px}
+
+/* Heatmap */
+.hm-days{display:grid;grid-template-columns:repeat(7,1fr);
+  gap:4px;margin-bottom:4px;text-align:center}
+.hm-day-lbl{font-size:10px;color:var(--muted);font-weight:500}
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hm-cell{aspect-ratio:1;border-radius:6px;display:flex;
+  align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;border:.5px solid var(--border)}
+.hm-empty{background:var(--bg);color:var(--muted)}
+
+/* Sync banner */
+.sync-bar{display:flex;align-items:center;justify-content:space-between;
+  gap:8px;background:var(--surface);border:.5px solid var(--border);
+  border-radius:var(--radius);padding:10px 14px;font-size:13px}
+.sync-info{color:var(--muted);font-size:12px}
+.sync-btn{background:transparent;border:.5px solid var(--border);
+  border-radius:7px;color:var(--text);cursor:pointer;
+  font-size:12px;padding:5px 10px;white-space:nowrap;-webkit-appearance:none}
+.sync-btn:active{background:var(--border)}
+.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot-ok{background:var(--accent)}.dot-warn{background:var(--warn)}.dot-off{background:var(--muted)}
+
+.footer{text-align:center;padding:12px;font-size:11px;
+  color:var(--muted);border-top:.5px solid var(--border)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Дневник на настроението</div>
+      <div class="topbar-sub">Скала 0–10 · На всеки 2 часа</div>
+    </div>
+    <div class="week-nav">
+      <button class="nav-btn" id="prevW">&#8592;</button>
+      <span class="week-lbl" id="weekLbl"></span>
+      <button class="nav-btn" id="nextW">&#8594;</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats" id="stats"></div>
+    <div class="sync-bar" id="syncBar">
+      <div>
+        <span class="sync-dot dot-off" id="syncDot"></span>
+        <span id="syncStatus">Синхронизация не е настроена</span>
+        <div class="sync-info" id="syncInfo">Данните се пазят само на това устройство</div>
+      </div>
+      <button class="sync-btn" id="syncBtn">Настрой iCloud</button>
+    </div>
+    <div class="grid-card">
+      <table class="grid-table" id="grid"></table>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-title">Бързо въвеждане</div>
+        <div class="field-lbl">Ден</div>
+        <select id="qDay"></select>
+        <div class="field-lbl">Час</div>
+        <select id="qTime"></select>
+        <div class="field-lbl">Как се чувствам</div>
+        <div class="slider-row">
+          <input type="range" min="0" max="10" step="1" value="5" id="slider">
+          <span class="slider-num" id="sliderVal">5</span>
+        </div>
+        <div class="scale-hint">
+          <span>0 — много лошо</span><span>10 — отлично</span>
+        </div>
+        <button class="save-btn" id="saveBtn">Запази</button>
+        <div class="toast" id="toast" style="opacity:0"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Тенденция за седмицата</div>
+        <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Топлинна карта — дневни средни</div>
+      <div class="hm-days" id="hmDays"></div>
+      <div class="heatmap" id="heatmap"></div>
+    </div>
+  </div>
+  <div class="footer">Данните се съхраняват локално · PWA v1.0</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── Константи ──────────────────────────────────────────────────
+const DAYS_SHORT = ['Пон','Вт','Ср','Чет','Пет','Съб','Нед'];
+const DAYS_FULL  = ['Понеделник','Вторник','Сряда','Четвъртък','Петък','Събота','Неделя'];
+const TIMES = ['00:00','02:00','04:00','06:00','08:00','10:00','12:00',
+               '14:00','16:00','18:00','20:00','22:00','24:00'];
+
+// ── Помощни функции ────────────────────────────────────────────
+function weekStart(d){
+  const dt=new Date(d), dow=dt.getDay();
+  dt.setDate(dt.getDate()-(dow===0?6:dow-1));
+  dt.setHours(0,0,0,0); return dt;
+}
+function weekKey(d){ return weekStart(d).toISOString().slice(0,10); }
+function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+function fmt(d){ return d.toLocaleDateString('bg-BG',{day:'numeric',month:'short'}); }
+function cellKey(di,ti){ return di+'_'+ti; }
+
+// ── Съхранение ─────────────────────────────────────────────────
+// Стратегия: localStorage като основно хранилище.
+// iCloud синхронизация: потребителят ръчно Export/Import JSON чрез iCloud Drive.
+function loadWeek(wk){
+  try{ return JSON.parse(localStorage.getItem('em_'+wk))||{}; }
+  catch{ return {}; }
+}
+function saveWeek(wk,data){
+  localStorage.setItem('em_'+wk,JSON.stringify(data));
+  markDirty();
+}
+
+// ── iCloud синхронизация (ръчен Export/Import) ─────────────────
+// Причина: Safari PWA няма достъп до файловата система директно.
+// Решение: Потребителят може да експортира всички данни като JSON,
+// да ги качи в iCloud Drive, и да ги импортира на другото устройство.
+
+let syncDirty = false;
+function markDirty(){ syncDirty=true; updateSyncBar(); }
+
+function exportAllData(){
+  const all={};
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k.startsWith('em_')) all[k]=JSON.parse(localStorage.getItem(k));
+  }
+  const blob=new Blob([JSON.stringify(all,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='emotions_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  syncDirty=false;
+  localStorage.setItem('em_lastExport',new Date().toISOString());
+  updateSyncBar();
+}
+
+function importData(){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='.json';
+  inp.onchange=function(){
+    const file=this.files[0]; if(!file) return;
+    const r=new FileReader();
+    r.onload=function(){
+      try{
+        const all=JSON.parse(this.result);
+        let count=0;
+        Object.entries(all).forEach(([k,v])=>{
+          if(k.startsWith('em_')){ localStorage.setItem(k,JSON.stringify(v)); count++; }
+        });
+        localStorage.setItem('em_lastImport',new Date().toISOString());
+        syncDirty=false;
+        updateSyncBar();
+        render();
+        showToast('Заредени '+count+' седмици ✓');
+      } catch(e){ showToast('Грешка при четене на файла'); }
+    };
+    r.readAsText(file);
+  };
+  inp.click();
+}
+
+function updateSyncBar(){
+  const lastEx=localStorage.getItem('em_lastExport');
+  const lastIm=localStorage.getItem('em_lastImport');
+  const dot=document.getElementById('syncDot');
+  const status=document.getElementById('syncStatus');
+  const info=document.getElementById('syncInfo');
+
+  if(syncDirty){
+    dot.className='sync-dot dot-warn';
+    status.textContent='Има незапазени промени';
+    info.textContent='Експортирай JSON → качи в iCloud Drive';
+  } else if(lastEx){
+    dot.className='sync-dot dot-ok';
+    const d=new Date(lastEx);
+    status.textContent='Последен експорт: '+fmt(d);
+    info.textContent='Качи файла в iCloud Drive за синхронизация';
+  } else {
+    dot.className='sync-dot dot-off';
+    status.textContent='Синхронизацията не е настроена';
+    info.textContent='Данните се пазят само на това устройство';
+  }
+}
+
+// Sync бутон — превключва между Export и Import
+let syncMode='menu';
+document.getElementById('syncBtn').addEventListener('click',()=>{
+  const menu=document.createElement('div');
+  menu.style.cssText='position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)';
+  menu.innerHTML=`
+    <div style="background:var(--surface);border-radius:16px;padding:20px;width:280px;border:.5px solid var(--border)">
+      <div style="font-size:15px;font-weight:600;margin-bottom:4px">Синхронизация с iCloud</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5">
+        Експортирай данните като JSON файл, после качи файла в iCloud Drive.
+        На другото устройство — Импортирай от iCloud Drive.
+      </div>
+      <button id="mExp" style="width:100%;padding:10px;background:var(--accent);border:none;border-radius:9px;color:#fff;font-size:14px;font-weight:600;margin-bottom:8px;cursor:pointer">
+        Експортирай данните (↓ JSON)
+      </button>
+      <button id="mImp" style="width:100%;padding:10px;background:transparent;border:.5px solid var(--border);border-radius:9px;color:var(--text);font-size:14px;cursor:pointer;margin-bottom:8px">
+        Импортирай от файл (↑ JSON)
+      </button>
+      <button id="mClose" style="width:100%;padding:8px;background:transparent;border:none;color:var(--muted);font-size:13px;cursor:pointer">
+        Затвори
+      </button>
+    </div>`;
+  document.body.appendChild(menu);
+  document.getElementById('mExp').onclick=()=>{ exportAllData(); document.body.removeChild(menu); };
+  document.getElementById('mImp').onclick=()=>{ importData(); document.body.removeChild(menu); };
+  document.getElementById('mClose').onclick=()=>document.body.removeChild(menu);
+  menu.addEventListener('click',e=>{ if(e.target===menu) document.body.removeChild(menu); });
+});
+
+// ── Изчисления ─────────────────────────────────────────────────
+function dayAvg(data,di){
+  const vals=TIMES.map((_,ti)=>{
+    const v=data[cellKey(di,ti)];
+    return(v!==undefined&&v!=='') ? parseFloat(v) : null;
+  }).filter(v=>v!==null);
+  if(!vals.length) return null;
+  return vals.reduce((a,b)=>a+b,0)/vals.length;
+}
+function weekAvg(data){
+  const avgs=DAYS_SHORT.map((_,di)=>dayAvg(data,di)).filter(v=>v!==null);
+  if(!avgs.length) return null;
+  return avgs.reduce((a,b)=>a+b,0)/avgs.length;
+}
+
+// Цвят по стойност
+function valStyle(v){
+  if(v===null||v===undefined||v==='') return {cellCls:''};
+  const n=parseFloat(v); if(isNaN(n)) return {cellCls:''};
+  if(n<=3) return {cellCls:'low-val', tdBg:'var(--low-light)'};
+  if(n<=6) return {cellCls:'mid-val', tdBg:'var(--warn-light)'};
+  return {cellCls:'filled', tdBg:'var(--accent-light)'};
+}
+function hmStyle(avg){
+  if(avg===null) return {bg:'var(--bg)',text:'var(--muted)',border:'var(--border)'};
+  if(avg<=3) return {bg:'var(--low-light)', text:'var(--low)',   border:'var(--low)'};
+  if(avg<=6) return {bg:'var(--warn-light)',text:'var(--warn)',  border:'var(--warn)'};
+  return           {bg:'var(--accent-light)',text:'var(--accent)',border:'var(--accent-mid)'};
+}
+
+// ── Глобално състояние ─────────────────────────────────────────
+let curWeek=weekStart(new Date());
+let chartInst=null;
+
+// ── Toast ──────────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.opacity='1';
+  setTimeout(()=>t.style.opacity='0',2000);
+}
+
+// ── Рендиране ──────────────────────────────────────────────────
+function render(){
+  const wk=weekKey(curWeek);
+  const data=loadWeek(wk);
+  const ws=weekStart(curWeek);
+  document.getElementById('weekLbl').textContent=fmt(ws)+' – '+fmt(addDays(ws,6));
+  renderStats(data);
+  renderGrid(data,wk);
+  renderQuickSelects();
+  renderChart(data);
+  renderHeatmap(data);
+  updateSyncBar();
+}
+
+function renderStats(data){
+  const wa=weekAvg(data);
+  const ec=Object.values(data).filter(v=>v!==''&&v!==undefined).length;
+  const avgs=DAYS_SHORT.map((_,di)=>dayAvg(data,di)).filter(v=>v!==null);
+  const best=avgs.length?Math.max(...avgs):null;
+  const days=avgs.length;
+  const cls=v=>v===null?'c-muted':v>=7?'c-good':v>=4?'c-mid':'c-low';
+  const fv=(v,d=1)=>v===null?'—':v.toFixed(d);
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="stat-lbl">Средна за седмицата</div>
+      <div class="stat-val ${cls(wa)}">${fv(wa)}</div></div>
+    <div class="stat"><div class="stat-lbl">Най-добър ден</div>
+      <div class="stat-val ${cls(best)}">${fv(best)}</div></div>
+    <div class="stat"><div class="stat-lbl">Записи</div>
+      <div class="stat-val ${ec>0?'c-good':'c-muted'}">${ec}</div></div>
+    <div class="stat"><div class="stat-lbl">Попълнени дни</div>
+      <div class="stat-val ${cls(days?days/7*10:null)}">${days}/7</div></div>`;
+}
+
+function renderGrid(data,wk){
+  const ws=weekStart(curWeek);
+  let html='<thead><tr><th>Час</th>';
+  for(let d=0;d<7;d++){
+    const dt=addDays(ws,d);
+    html+=`<th>${DAYS_SHORT[d]}<br><span style="font-weight:400;font-size:10px">${fmt(dt)}</span></th>`;
+  }
+  html+='</tr></thead><tbody>';
+  for(let ti=0;ti<TIMES.length;ti++){
+    html+=`<tr><td>${TIMES[ti]}</td>`;
+    for(let di=0;di<7;di++){
+      const k=cellKey(di,ti), v=data[k];
+      const {cellCls,tdBg}=valStyle(v);
+      const hasVal=v!==undefined&&v!=='';
+      const bg=tdBg?`style="background:${tdBg}"`:'';
+      html+=`<td ${bg}><input class="cell ${cellCls}" inputmode="numeric"
+        type="number" min="0" max="10" step="1"
+        value="${hasVal?v:''}" placeholder="·"
+        data-di="${di}" data-ti="${ti}" data-wk="${wk}"></td>`;
+    }
+    html+='</tr>';
+  }
+  html+='<tr><td>Средна</td>';
+  for(let di=0;di<7;di++){
+    const avg=dayAvg(data,di);
+    html+=`<td>${avg!==null?avg.toFixed(2):'—'}</td>`;
+  }
+  html+='</tr></tbody>';
+  document.getElementById('grid').innerHTML=html;
+
+  document.querySelectorAll('.cell').forEach(inp=>{
+    inp.addEventListener('change',function(){
+      const di=parseInt(this.dataset.di), ti=parseInt(this.dataset.ti);
+      const wk=this.dataset.wk, d=loadWeek(wk);
+      const raw=this.value.trim();
+      if(raw===''){ delete d[cellKey(di,ti)]; }
+      else{
+        let n=Math.round(Math.min(10,Math.max(0,parseFloat(raw))));
+        if(isNaN(n)){ delete d[cellKey(di,ti)]; }
+        else{ d[cellKey(di,ti)]=n; this.value=n; }
+      }
+      saveWeek(wk,d); render();
+    });
+  });
+}
+
+function renderQuickSelects(){
+  const ws=weekStart(curWeek);
+  const qs=document.getElementById('qDay');
+  const qt=document.getElementById('qTime');
+  const prevDay=qs.value, prevTime=qt.value;
+  qs.innerHTML=DAYS_FULL.map((n,i)=>{
+    const dt=addDays(ws,i);
+    return`<option value="${i}">${n} (${fmt(dt)})</option>`;
+  }).join('');
+  qt.innerHTML=TIMES.map((t,i)=>`<option value="${i}">${t}</option>`).join('');
+  if(prevDay!==''&&parseInt(prevDay)>=0){ qs.value=prevDay; }
+  else{ qs.value=Math.min(((new Date().getDay()+6)%7),6); }
+  if(prevTime!==''){ qt.value=prevTime; }
+  else{ qt.value=Math.min(Math.floor(new Date().getHours()/2),12); }
+}
+
+function renderChart(data){
+  const vals=DAYS_SHORT.map((_,di)=>dayAvg(data,di));
+  const ctx=document.getElementById('chart');
+  if(chartInst){ chartInst.destroy(); chartInst=null; }
+  chartInst=new Chart(ctx,{
+    type:'line',
+    data:{labels:DAYS_SHORT,datasets:[{
+      label:'Дневна средна',data:vals,
+      borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.12)',
+      borderWidth:2,pointBackgroundColor:'#1D9E75',
+      pointRadius:5,pointHoverRadius:7,fill:true,tension:.35,spanGaps:false
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c=>c.parsed.y!==null?'Средна: '+c.parsed.y.toFixed(1):''}}},
+      scales:{
+        y:{min:0,max:10,ticks:{stepSize:2,color:'#888780',font:{size:11}},
+           grid:{color:'rgba(136,135,128,.15)'},border:{display:false}},
+        x:{ticks:{color:'#888780',font:{size:11}},grid:{display:false},border:{display:false}}
+      }}
+  });
+}
+
+function renderHeatmap(data){
+  document.getElementById('hmDays').innerHTML=
+    DAYS_SHORT.map(d=>`<div class="hm-day-lbl">${d}</div>`).join('');
+  document.getElementById('heatmap').innerHTML=
+    DAYS_SHORT.map((_,di)=>{
+      const avg=dayAvg(data,di), s=hmStyle(avg);
+      return`<div class="hm-cell" style="background:${s.bg};color:${s.text};border-color:${s.border}">${avg!==null?avg.toFixed(1):'—'}</div>`;
+    }).join('');
+}
+
+// ── Навигация ──────────────────────────────────────────────────
+document.getElementById('prevW').addEventListener('click',()=>{ curWeek=addDays(curWeek,-7); render(); });
+document.getElementById('nextW').addEventListener('click',()=>{ curWeek=addDays(curWeek,7);  render(); });
+
+// ── Плъзгач ───────────────────────────────────────────────────
+document.getElementById('slider').addEventListener('input',function(){
+  document.getElementById('sliderVal').textContent=this.value;
+});
+
+// ── Запази ────────────────────────────────────────────────────
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  const di=parseInt(document.getElementById('qDay').value);
+  const ti=parseInt(document.getElementById('qTime').value);
+  const v=parseInt(document.getElementById('slider').value);
+  const wk=weekKey(curWeek), d=loadWeek(wk);
+  d[cellKey(di,ti)]=v; saveWeek(wk,d);
+  showToast('Записано ✓'); render();
+});
+
+// ── Service Worker ─────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ── Начален запис (от Numbers файла) ──────────────────────────
+(function seed(){
+  const wk=weekKey(new Date(2026,2,16));
+  if(!localStorage.getItem('em_'+wk)){
+    const d={};
+    d[cellKey(6,4)]=3; d[cellKey(6,5)]=4;
+    d[cellKey(6,6)]=3; d[cellKey(6,7)]=3;
+    saveWeek(wk,d);
+  }
+  curWeek=weekStart(new Date(2026,2,16));
+})();
+
+render();
+</script>
+</body>
+</html>
