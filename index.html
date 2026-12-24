@@ -15,7 +15,7 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  color-scheme:dark;
+  --bar:48px;  color-scheme:dark;
   --bg:#0B0B12;--s0:#12121C;--s1:#161622;--s2:#1E1E2C;--s3:#2A2A3C;--line:#262637;
   --text:#F3F1FA;--dim:#B4B1CA;--acc:#FFC91F;--ink:#17131F;--pos:#34C9A8;--neg:#FF8A7C;--negbar:#EF6A5B;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
@@ -43,7 +43,7 @@ nav .brand{display:none}
 
 main{padding-top:var(--st)}
 /* Горна лента: назад вляво, напред вдясно, винаги на екрана. */
-#topbar{position:sticky;top:var(--st);z-index:29;display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 calc(var(--x) - 12px);background:var(--bg)}
+#topbar{position:sticky;top:var(--st);z-index:29;display:flex;align-items:center;justify-content:space-between;gap:8px;height:var(--bar);padding:0 calc(var(--x) - 12px);background:var(--bg)}
 #topbar button{width:44px;height:44px;display:grid;place-items:center;color:var(--acc);flex:none}
 #topbar button:disabled{color:var(--dim)}
 #topbar>div{min-width:0;text-align:center}
@@ -56,6 +56,9 @@ h2{font-size:17px;font-weight:700}
 .round{width:44px;height:44px;border-radius:22px;background:var(--s2);display:grid;place-items:center;flex:none}
 .link{color:var(--acc);font-weight:600;min-height:44px}
 .pill{height:44px;padding:0 18px;border-radius:22px;background:var(--acc);color:var(--ink);font-weight:700}
+/* Редът със стрелките за ден, месец и година спира точно под горната лента и не се отрязва. */
+.pin{position:sticky;top:calc(var(--st) + var(--bar));z-index:28;background:var(--bg);margin:0 calc(-1*var(--x)) 8px;padding:4px var(--x)}
+#dayRecs{scroll-margin-top:calc(var(--st) + var(--bar) + 54px)}
 .muted{color:var(--dim)}
 .warn{background:#3A2A12;color:#FFDFA0;border-radius:14px;padding:12px 14px;margin-bottom:12px}
 
@@ -132,6 +135,7 @@ textarea.field{height:112px;padding:10px 12px;resize:none}
 .fhead .pv{width:92px;height:92px;border-radius:24px;border:2px solid var(--ec);background:color-mix(in srgb,var(--ec) 16%,var(--s1));display:grid;place-items:center;flex:none}
 .fhead label{flex:1;font-size:13px;color:var(--dim)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--s1);border-radius:14px;padding:3px;margin-bottom:12px}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .seg button{height:44px;border-radius:12px;font-weight:600;font-size:14px}
 .seg button.on{background:#3A3A52}
 .sw{display:flex;flex-wrap:wrap;margin:8px -7px}
@@ -196,6 +200,8 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
   border-radius:20px;padding:10px 18px;opacity:0;transition:transform .25s,opacity .25s;pointer-events:none;text-align:center}
 #toast.show{transform:none;opacity:1}
 
+/* На телефон редът с датата остава горе и при записите. */
+@media(max-width:999px){.t-main,.t-side{display:contents}}
 /* Mac и широки екрани */
 @media(min-width:1000px){
   :root{--x:36px;--nav:0px;--tray:0px!important}
@@ -204,10 +210,10 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
   nav .brand{display:block;font-size:22px;font-weight:800;padding:0 12px 18px}
   .tab{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 12px;border-radius:12px;font-size:15px}
   .tab.on{background:#232333}.tab:hover{color:var(--text)}
-  #topbar{height:56px}
+  :root{--bar:56px}
   .page{padding-top:12px;padding-bottom:36px;max-width:1240px}
   #page-today.on{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,27vw,360px);gap:28px;align-items:start;max-width:none;padding-right:0;padding-bottom:0;padding-top:0}
-  .t-main{padding:8px 0 28px}
+  .t-main{padding:0 0 28px}.t-main .pin{margin:0 0 8px;padding:4px 0}
   .t-side{background:var(--s0);min-height:calc(100dvh - 56px);padding:8px 24px 28px}
   #tray{position:static;box-shadow:none;background:none;padding:0;max-height:none;border-radius:0;margin-bottom:24px}
   .srows{max-height:none}.chips{flex-wrap:wrap;margin:0;padding:0}
@@ -241,7 +247,7 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
   <button id="goFwd" data-a="fwd" aria-label="Напред" title="Напред" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></header>
 <section class="page on" id="page-today">
   <div class="t-main">
-    <div class="top"><button class="round" data-a="day" data-id="-1" aria-label="Предишен ден"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="top pin"><button class="round" data-a="day" data-id="-1" aria-label="Предишен ден"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="dayhead"><h1 id="dayTitle"></h1></div>
       <button class="round" id="nextDay" data-a="day" data-id="1" aria-label="Следващ ден"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <button class="back" id="toToday" data-a="toToday" hidden>Върни се на днес</button>
@@ -250,19 +256,20 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
     <div class="sec"><h2>Как се чувстваш?</h2><button class="link" data-a="page" data-id="emotions">Промени емоциите</button></div>
     <div class="egrid" id="egrid"></div>
   </div>
-  <div class="t-side"><div id="tray" hidden></div><div class="sec"><h2>Записи за деня</h2></div><div id="entries"></div></div>
+  <div class="t-side"><div id="tray" hidden></div><div class="sec" id="dayRecs"><h2>Записи за деня</h2></div><div id="entries"></div></div>
 </section>
 <section class="page" id="page-calendar">
-  <div class="top"><button class="round" data-a="calYear" data-id="-1" aria-label="Предишна година"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="calTitle"></h1><button class="round" id="calNext" data-a="calYear" data-id="1" aria-label="Следваща година"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="top pin"><button class="round" data-a="calYear" data-id="-1" aria-label="Предишна година"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="calTitle"></h1><button class="round" id="calNext" data-a="calYear" data-id="1" aria-label="Следваща година"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="warn" data-warn hidden></div>
   <p class="muted">Един ден е едно квадратче, а цветът е балансът. Докосни ден, за да го отвориш.</p>
   <div class="mos" id="mos"></div><div class="leg" id="leg"></div>
   <div class="card"><h2>На този ден</h2><div id="onThisDay"></div></div>
 </section>
 <section class="page" id="page-charts">
-  <div class="mnav"><button class="round" data-a="month" data-id="-1" aria-label="Предишен месец"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mTitle"></h2><button class="round" data-a="month" data-id="1" aria-label="Следващ месец"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="mnav pin"><button class="round" data-a="month" data-id="-1" aria-label="Предишен месец"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mTitle"></h2><button class="round" data-a="month" data-id="1" aria-label="Следващ месец"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="stats"><div class="stat"><b id="sAvg">—</b><span>Среден</span></div><div class="stat"><b id="sMax">—</b><span>Най-висок</span></div><div class="stat"><b id="sMin">—</b><span>Най-нисък</span></div><div class="stat"><b id="sDays">—</b><span>Активни дни</span></div></div>
   <div class="warn" data-warn hidden></div>
+  <p class="muted" id="chHint" style="margin-bottom:10px"></p>
   <div class="cards">
     <div class="card"><div class="mnav"><button class="round" id="chPrev" data-a="chartDay" data-id="-1" aria-label="Предишен ден"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div style="text-align:center"><h2>Баланс по час</h2><span class="muted" id="chDayLabel"></span></div><button class="round" id="chNext" data-a="chartDay" data-id="1" aria-label="Следващ ден"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="cbox"><canvas id="cTodayLine"></canvas></div></div>
     <div class="card"><h2>Акумулиран баланс за месеца</h2><p>Натрупана сума на баланса от 1-ви до края на месеца</p><div class="cbox"><canvas id="cAccum"></canvas></div></div>
@@ -273,8 +280,8 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
   </div>
 </section>
 <section class="page" id="page-analysis">
-  <div class="seg narrow" id="period" style="margin-top:12px"></div>
-  <div class="mnav" style="margin-bottom:10px"><button class="round" data-a="anShift" data-id="-1" aria-label="Предишен период"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="anLabel"></h2><button class="round" id="anNext" data-a="anShift" data-id="1" aria-label="Следващ период"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="seg narrow four" id="period"></div>
+  <div class="mnav pin"><button class="round" data-a="anShift" data-id="-1" aria-label="Предишен период"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="anLabel"></h2><button class="round" id="anNext" data-a="anShift" data-id="1" aria-label="Следващ период"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="warn" data-warn hidden></div>
   <div class="cards"><div class="card wide"><h2 id="anTitle"></h2><p id="anSum"></p><div class="cbox tall"><canvas id="cAn"></canvas></div></div>
     <div class="card"><h2>Най-силни емоции</h2><p>Сбор на силата за периода</p><div id="anTop"></div></div>
@@ -650,21 +657,32 @@ function renderCalendar(){
 
 /* ═══ АНАЛИЗ ═══ */
 let anDate=midnight();
+/* Първи и последен ден на избрания период. Седмицата започва в понеделник. */
+function span(){const y=anDate.getFullYear(),m=anDate.getMonth(),d=anDate.getDate(),w=(anDate.getDay()+6)%7;
+  return period==='day'?[new Date(y,m,d),new Date(y,m,d)]:period==='week'?[new Date(y,m,d-w),new Date(y,m,d-w+6)]:period==='month'?[new Date(y,m,1),new Date(y,m+1,0)]:[new Date(y,0,1),new Date(y,11,31)]}
+const mouse=()=>matchMedia('(hover:hover)').matches;
+const hint=w=>mouse()?`Щракни в графиката, за да отвориш ${w}.`:`Докосни за стойността и още веднъж, за да отвориш ${w}.`;
+/* Отваря ден от графика. На телефон превърта до записите, на Mac те са отдясно. */
+function openRecords(k){if(k>todayKey())return;goPage('today');goDay(keyDate(k));if(recsOf(k).length&&innerWidth<1000)$('dayRecs').scrollIntoView()}
+/* Отваря месец в „Анализ“ като нова стъпка, за да работи стрелката назад. */
+function openMonth(y,m){const d=new Date(y,m,1);if(d>midnight())return;seen[pos]=snap();last=++pos;history.pushState({pos,page:'analysis'},'');period='month';anDate=d;show('analysis');scrollTo(0,0)}
 function renderAnalysis(){
-  $('period').innerHTML=[['day','Ден'],['month','Месец'],['year','Година']].map(([i,t])=>`<button data-a="period" data-id="${i}" class="${period===i?'on':''}" aria-pressed="${period===i}">${t}</button>`).join('');
-  const k=dayKey(anDate),y=+k.slice(0,4),m=anDate.getMonth(),len={day:10,month:7,year:4}[period],pre=k.slice(0,len),keys=Object.keys(days).filter(d=>d.startsWith(pre)&&days[d].length).sort(),recs=keys.flatMap(recsOf);
-  $('anLabel').textContent=period==='day'?dateLong(anDate):period==='month'?`${BGMC[m]} ${y}`:`${y} година`;$('anNext').disabled=pre>=todayKey().slice(0,len);
-  /* lab: надпис под стълба, full: пълно име, vals: стойност или null, ако няма запис, go: ден за отваряне */
-  let lab,full,vals,go=[],x;
-  if(period==='day'){lab=recs.map(r=>timeStr(r.createdAt));full=lab.map(h=>h+' ч.');vals=recs.map(r=>calcScore(r.emotions).net);x='Час на записа';$('anTitle').textContent='Баланс по час'}
-  else if(period==='month'){const n=new Date(y,m+1,0).getDate();lab=Array.from({length:n},(_,i)=>String(i+1));go=lab.map(d=>`${pre}-${pad(d)}`);full=lab.map(d=>dateBG(new Date(y,m,+d)));vals=go.map(d=>days[d]?.length?netOf(days[d]):null);x='Ден от месеца';$('anTitle').textContent='Баланс по дни'}
-  else{lab=BGMC.map(n=>n.slice(0,3));full=BGMC.map(n=>`${n} ${y}`);vals=BGM.map((_,i)=>mean1(keys.filter(d=>+d.slice(5,7)===i+1).map(d=>netOf(days[d]))));x='Месец';$('anTitle').textContent='Среден баланс по месеци'}
+  $('period').innerHTML=[['day','Ден'],['week','Седмица'],['month','Месец'],['year','Година']].map(([i,t])=>`<button data-a="period" data-id="${i}" class="${period===i?'on':''}" aria-pressed="${period===i}">${t}</button>`).join('');
+  const [a,b]=span(),k1=dayKey(a),k2=dayKey(b),y=a.getFullYear(),m=a.getMonth(),keys=Object.keys(days).filter(d=>d>=k1&&d<=k2&&days[d].length).sort(),recs=keys.flatMap(recsOf);
+  const short=d=>`${d.getDate()} ${BGM[d.getMonth()]}`;
+  $('anLabel').textContent=period==='day'?dateLong(a):period==='week'?`${m===b.getMonth()?a.getDate():short(a)+(y===b.getFullYear()?'':' '+y)} – ${short(b)} ${b.getFullYear()}`:period==='month'?`${BGMC[m]} ${y}`:`${y} година`;$('anNext').disabled=k2>=todayKey();
+  /* lab: надпис под стълба, full: пълно име, vals: стойност или null, ако няма запис, go: какво отваря стълбът */
+  let lab,full,vals,go,x;
+  if(period==='day'){lab=recs.map(r=>timeStr(r.createdAt));full=lab.map(h=>h+' ч.');vals=recs.map(r=>calcScore(r.emotions).net);go=()=>openRecords(k1);x='Час на записа';$('anTitle').textContent='Баланс по час'}
+  else if(period==='year'){lab=BGMC.map(n=>n.slice(0,3));full=BGMC.map(n=>`${n} ${y}`);vals=BGM.map((_,i)=>mean1(keys.filter(d=>+d.slice(5,7)===i+1).map(d=>netOf(days[d]))));go=i=>openMonth(y,i);x='Месец';$('anTitle').textContent='Среден баланс по месеци'}
+  else{const ds=[];for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))ds.push(new Date(d));const w=period==='week';
+    lab=ds.map(d=>w?['нд','пн','вт','ср','чт','пт','сб'][d.getDay()]+' '+d.getDate():String(d.getDate()));full=ds.map(dateBG);vals=ds.map(d=>{const r=days[dayKey(d)];return r?.length?netOf(r):null});go=i=>openRecords(dayKey(ds[i]));x=w?'Ден от седмицата':'Ден от месеца';$('anTitle').textContent='Баланс по дни'}
   const have=vals.map((v,i)=>[v,i]).filter(p=>p[0]!==null),hi=have.reduce((a,p)=>!a||p[0]>a[0]?p:a,null),lo=have.reduce((a,p)=>!a||p[0]<a[0]?p:a,null);
-  $('anSum').innerHTML=have.length?`Среден <b class="${cls(mean1(have.map(p=>p[0])))}">${sgn(mean1(have.map(p=>p[0])))}</b>, най-висок <b class="${cls(hi[0])}">${sgn(hi[0])}</b> (${full[hi[1]]}), най-нисък <b class="${cls(lo[0])}">${sgn(lo[0])}</b> (${full[lo[1]]}).${period==='month'?' Докосни стълб, за да видиш деня.':''}`:'';
+  $('anSum').innerHTML=have.length?`Среден <b class="${cls(mean1(have.map(p=>p[0])))}">${sgn(mean1(have.map(p=>p[0])))}</b>, най-висок <b class="${cls(hi[0])}">${sgn(hi[0])}</b> (${full[hi[1]]}), най-нисък <b class="${cls(lo[0])}">${sgn(lo[0])}</b> (${full[lo[1]]}).<br>${hint(period==='year'?'месеца':'деня със записите')}`:'';
   const o=opts(c=>(period==='year'?'Среден баланс: ':'Баланс: ')+sgn(c.raw),false,true,x,'Баланс');o.plugins.tooltip.callbacks.title=c=>full[c[0].dataIndex];
-  o.interaction={mode:'index',intersect:false};o.scales.y.grid.color=c=>c.tick.value===0?'#8C8AA3':'rgba(255,255,255,.07)';
+  o.scales.y.grid.color=c=>c.tick.value===0?'#8C8AA3':'rgba(255,255,255,.07)';
   if(period==='day'){o.plugins.tooltip.callbacks.afterLabel=c=>Object.entries(recs[c.dataIndex].emotions).map(([i,v])=>(emMap[i]?.name||'Непозната емоция')+' '+v)}
-  draw('cAn',{type:'bar',data:{labels:lab,datasets:[{data:vals,backgroundColor:vals.map(v=>v>=0?'#34C9A8':'#EF6A5B'),borderRadius:4,maxBarThickness:56}]},options:o,plugins:[barValues]},have.length?'':'Няма записи за този период');
+  draw('cAn',{type:'bar',data:{labels:lab,datasets:[{data:vals,backgroundColor:vals.map(v=>v>=0?'#34C9A8':'#EF6A5B'),borderRadius:4,maxBarThickness:56}]},options:o,plugins:[barValues]},have.length?'':'Няма записи за този период',go);
   const em={};recs.forEach(r=>Object.entries(r.emotions).forEach(([i,v])=>{if(emMap[i])em[i]=(em[i]||0)+v}));const top=Object.entries(em).sort((p,r)=>r[1]-p[1]).slice(0,5);
   $('anTop').innerHTML=top.length?top.map(([i,v])=>`<div class="tr">${face(emMap[i].face,34)}<span class="nm">${esc(emMap[i].name)}</span><span class="g"><i style="width:${v/top[0][1]*100}%;background:${emMap[i].css}"></i></span><b>${v}</b></div>`).join(''):'<p class="empty">Още няма записи.</p>';
   const rel=whys.map(w=>{const w1=recs.filter(r=>(r.why||[]).includes(w.id)),w0=recs.filter(r=>!(r.why||[]).includes(w.id)),m=l=>mean1(l.map(r=>calcScore(r.emotions).net));return{w,n:w1.length,x:m(w1),o:m(w0)}}).filter(x=>x.n);
@@ -673,21 +691,28 @@ function renderAnalysis(){
 
 /* ═══ ГРАФИКИ ═══ */
 const ch={},TICK='#B4B1CA';
-function draw(id,cfg,msg){
+/* go(i) се вика при щракване в колоната на i-тата стойност, включително върху надписа под нея.
+   На сензорен екран първото докосване показва стойността, второто отваря. */
+function draw(id,cfg,msg,go){
   if(ch[id]){ch[id].destroy();delete ch[id]}
-  const el=$(id),box=el.parentElement;box.querySelector('.empty')?.remove();el.style.visibility='';
+  const el=$(id),box=el.parentElement;box.querySelector('.empty')?.remove();el.style.visibility=el.style.cursor='';el.onclick=el.onpointermove=null;
   if(!msg&&typeof Chart==='undefined')msg='Отвори приложението веднъж с интернет, за да се заредят графиките.';
   if(msg){el.style.visibility='hidden';box.insertAdjacentHTML('beforeend',`<p class="empty">${esc(msg)}</p>`);return}
-  ch[id]=new Chart(el.getContext('2d'),cfg);
+  const c=ch[id]=new Chart(el.getContext('2d'),cfg);
+  if(!go)return;let armed=-1;
+  const at=e=>{const a=c.chartArea,i=e.offsetX>=a.left-10&&e.offsetX<=a.right+10&&e.offsetY>=a.top?c.scales.x.getValueForPixel(e.offsetX):-1;return i>=0&&i<c.data.labels.length?i:-1};
+  el.onpointermove=e=>{el.style.cursor=at(e)>=0?'pointer':''};
+  el.onclick=e=>{const i=at(e);if(i<0)return;const v=c.data.datasets.some(d=>d.data[i]!==null&&d.data[i]!==undefined);
+    if(!mouse()&&v&&armed!==i){armed=i;return}armed=-1;go(i)};
 }
 /* Изписва стойността над или под всеки стълб, ако има място за нея. */
 const barValues={id:'barValues',afterDatasetsDraw(c){const v=c.data.datasets[0].data,g=c.ctx,x=c.scales.x;g.save();g.font='600 12px -apple-system,Arial,sans-serif';
   if(Math.max(...v.map(n=>n==null?0:g.measureText(sgn(n)).width))+4>x.width/v.length){g.restore();return}g.textAlign='center';g.fillStyle='#F3F1FA';
   c.getDatasetMeta(0).data.forEach((e,i)=>{if(v[i]===null||v[i]===undefined)return;const up=v[i]>=0;g.textBaseline=up?'bottom':'top';g.fillText(sgn(v[i]),e.x,e.y+(up?-4:4))});g.restore()}};
 const axT=t=>t?{display:true,text:t,color:TICK,font:{size:12}}:{display:false};
-const opts=(tip,legend,zero,xt,yt='Баланс')=>({responsive:true,maintainAspectRatio:false,animation:matchMedia('(prefers-reduced-motion:reduce)').matches?false:{duration:300},
-  plugins:{legend:legend?{display:true,labels:{color:TICK,font:{size:12},boxWidth:14,usePointStyle:true}}:{display:false},tooltip:{callbacks:{label:tip}}},
-  scales:{x:{title:axT(xt),ticks:{color:TICK,font:{size:12},maxRotation:0,autoSkipPadding:6},grid:{display:false}},y:{title:axT(yt),beginAtZero:!!zero,grace:'10%',ticks:{color:TICK,font:{size:12},precision:0,callback:v=>sgn(v)},grid:{color:'rgba(255,255,255,.07)'},border:{display:false}}}});
+const opts=(tip,legend,zero,xt,yt='Баланс')=>({responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},animation:matchMedia('(prefers-reduced-motion:reduce)').matches?false:{duration:300},
+  plugins:{legend:legend?{display:true,labels:{color:TICK,font:{size:12},boxWidth:14,usePointStyle:true}}:{display:false},tooltip:{caretPadding:20,callbacks:{label:tip}}},
+  scales:{x:{offset:true,title:axT(xt),ticks:{color:TICK,font:{size:12},maxRotation:0,autoSkipPadding:6},grid:{display:false}},y:{title:axT(yt),beginAtZero:!!zero,grace:'10%',ticks:{color:TICK,font:{size:12},precision:0,callback:v=>sgn(v)},grid:{color:'rgba(255,255,255,.07)'},border:{display:false}}}});
 const dots=a=>a.map(v=>v>0?'#4ade80':v<0?'#f87171':'#a78bfa');
 const lineBox=(data,c,more)=>({data,borderColor:c,backgroundColor:c+'33',borderWidth:2.5,fill:true,tension:.3,pointBackgroundColor:dots(data),...more});
 function chartDayNow(){if(chartDay)return chartDay;const v=viewDate;if(v.getFullYear()===chartMonth.getFullYear()&&v.getMonth()===chartMonth.getMonth())return v;
@@ -695,7 +720,7 @@ function chartDayNow(){if(chartDay)return chartDay;const v=viewDate;if(v.getFull
 function renderDayLine(){
   const d=chartDayNow(),r=recsOf(dayKey(d)),v=r.map(x=>calcScore(x.emotions).net),first=chartMonth,last=new Date(chartMonth.getFullYear(),chartMonth.getMonth()+1,0),t=midnight();
   $('chDayLabel').textContent=dateBG(d);$('chPrev').disabled=d<=first;$('chNext').disabled=d>=(t<last?t:last);
-  draw('cTodayLine',{type:'line',data:{labels:r.map(x=>timeStr(x.createdAt)),datasets:[lineBox(v,'#fb923c',{pointRadius:6,pointHoverRadius:9})]},options:opts(c=>['Баланс: '+sgn(c.raw),...(r[c.dataIndex].note?['Бележка: '+r[c.dataIndex].note]:[])],false,false,'Час на записа')},r.length?'':'Няма записи за този ден');
+  draw('cTodayLine',{type:'line',data:{labels:r.map(x=>timeStr(x.createdAt)),datasets:[lineBox(v,'#fb923c',{pointRadius:6,pointHoverRadius:9})]},options:opts(c=>['Баланс: '+sgn(c.raw),...(r[c.dataIndex].note?['Бележка: '+r[c.dataIndex].note]:[])],false,false,'Час на записа')},r.length?'':'Няма записи за този ден',()=>openRecords(dayKey(d)));
 }
 function renderCharts(){
   const y=chartMonth.getFullYear(),m=chartMonth.getMonth(),pre=`${y}-${pad(m+1)}`,n=new Date(y,m+1,0).getDate(),lab=Array.from({length:n},(_,i)=>i+1);
@@ -705,13 +730,14 @@ function renderCharts(){
   $('sAvg').textContent=f(mean1(vals));$('sMax').textContent=vals.length?f(Math.max(...vals)):'—';$('sMin').textContent=vals.length?f(Math.min(...vals)):'—';$('sDays').textContent=vals.length||'—';
   renderDayLine();
   let run=0;const lastD=pre===todayKey().slice(0,7)?new Date().getDate():n,acc=by.map((v,i)=>i<lastD?run+=v:null);
-  draw('cAccum',{type:'line',data:{labels:lab,datasets:[lineBox(acc,'#4ade80',{pointRadius:acc.map(v=>v?3:1),pointHoverRadius:6})]},options:opts(c=>'Натрупан баланс: '+sgn(c.raw),false,true,'Ден от месеца','Натрупан баланс')},none);
-  draw('cDay',{type:'bar',data:{labels:lab,datasets:[{data:by,backgroundColor:by.map(v=>v>=0?'rgba(74,222,128,.75)':'rgba(248,113,113,.75)'),borderRadius:5}]},plugins:[barValues],options:opts(c=>'Баланс: '+sgn(c.raw),false,true,'Ден от месеца')},none);
+  $('chHint').textContent=hint('деня или месеца');
+  draw('cAccum',{type:'line',data:{labels:lab,datasets:[lineBox(acc,'#4ade80',{pointRadius:acc.map(v=>v?3:1),pointHoverRadius:6})]},options:opts(c=>'Натрупан баланс: '+sgn(c.raw),false,true,'Ден от месеца','Натрупан баланс')},none,i=>openRecords(`${pre}-${pad(i+1)}`));
+  draw('cDay',{type:'bar',data:{labels:lab,datasets:[{data:by,backgroundColor:by.map(v=>v>=0?'rgba(74,222,128,.75)':'rgba(248,113,113,.75)'),borderRadius:5}]},plugins:[barValues],options:opts(c=>'Баланс: '+sgn(c.raw),false,true,'Ден от месеца')},none,i=>openRecords(`${pre}-${pad(i+1)}`));
   const em={};lab.forEach(d=>(get(d)||[]).forEach(r=>Object.entries(r.emotions).forEach(([i,v])=>{if(emMap[i])em[i]=(em[i]||0)+v})));const top=Object.entries(em).sort((a,b)=>b[1]-a[1]).slice(0,8);
   draw('cEmo',{type:'bar',data:{labels:top.map(([i])=>emMap[i].name),datasets:[{data:top.map(x=>x[1]),backgroundColor:top.map(([i])=>emMap[i].css+'BB'),borderColor:top.map(([i])=>emMap[i].css),borderWidth:1,borderRadius:6}]},options:opts(c=>'Сбор: '+c.raw,false,true,'','Сбор на силата')},top.length?'':'Няма записи за месеца');
   const st=BGM.map((_,i)=>{const v=Object.keys(days).filter(k=>k.startsWith(`${y}-${pad(i+1)}`)&&days[k].length).map(k=>netOf(days[k]));return v.length?{avg:mean1(v),max:Math.max(...v),min:Math.min(...v)}:null});
   const l=(label,key,c)=>({label,data:st.map(s=>s?s[key]:null),borderColor:c,backgroundColor:c,pointBackgroundColor:c,fill:false,tension:.3,borderWidth:2.5,pointRadius:3,pointHoverRadius:6,spanGaps:false});
-  draw('cYearLine',{type:'line',data:{labels:BGMC.map(x=>x.slice(0,3)),datasets:[l('Максимум','max','#4ade80'),l('Средна','avg','#a78bfa'),l('Минимум','min','#f87171')]},options:opts(c=>`${c.dataset.label}: ${c.raw===null?'—':sgn(c.raw)}`,true,false,'Месец')},st.some(Boolean)?'':'Няма записи за годината');
+  draw('cYearLine',{type:'line',data:{labels:BGMC.map(x=>x.slice(0,3)),datasets:[l('Максимум','max','#4ade80'),l('Средна','avg','#a78bfa'),l('Минимум','min','#f87171')]},options:opts(c=>`${c.dataset.label}: ${c.raw===null?'—':sgn(c.raw)}`,true,false,'Месец')},st.some(Boolean)?'':'Няма записи за годината',i=>openMonth(y,i));
   $('yTitle').textContent='Годишен обзор '+y;
   $('ytab').innerHTML=`<tr><th></th>${BGMC.map((x,i)=>`<th scope="col" class="${i===m?'cur':''}">${x.slice(0,3)}</th>`).join('')}</tr>`+[['Средно','avg'],['Макс','max'],['Мин','min']].map(([t,k])=>`<tr><th scope="row">${t}</th>${st.map((s,i)=>`<td class="${s?cls(s[k]):''} ${i===m?'cur':''}">${s?sgn(s[k]):'—'}</td>`).join('')}</tr>`).join('');
   const cur=$('ytab').querySelector('.cur');$('ytab').parentElement.scrollLeft=cur.offsetLeft-150;
@@ -723,7 +749,7 @@ const pageYear=()=>page==='calendar'?calYear:page==='charts'?chartMonth.getFullY
 function showWarn(t){document.querySelectorAll('[data-warn]').forEach(e=>{e.textContent=t;e.hidden=!t})}
 /* Първо се показва наличното на устройството, после прясното от облака. */
 async function renderData(){const p=page,y=pageYear();DATA[p]();if(!fsKey)return showWarn('');
-  if(!gotAll&&!gotYears.has(y))showWarn('Данните се зареждат…');await ensureAll(y);if(page!==p||pageYear()!==y)return;DATA[p]();showWarn(loadErr)}
+  if(!gotAll&&!gotYears.has(y))showWarn('Данните се зареждат…');await ensureAll(y);if(p==='analysis'&&period==='week'&&!gotAll&&!loadErr)for(const d of span())if(!await ensureAll(d.getFullYear()))break;if(page!==p||pageYear()!==y)return;DATA[p]();showWarn(loadErr)}
 const TITLE={calendar:'Календар',charts:'Графики',analysis:'Анализ',settings:'Настройки',emotions:'Моите емоции',reasons:'Причини'};
 function show(id){
   page=id;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+id));
@@ -814,7 +840,7 @@ const ACT={
   whyNew:()=>editWhy(null),whyEdit:editWhy,whyUp:id=>moveUp(whys,id),whyDel:id=>removeItem('why',id),whyBack:id=>{whyMap[id].hidden=false;saveCfg();renderLists()},
   fFace:f=>{form.face=f;renderForm()},fSign:s=>{form.sign=+s;renderForm()},fCss:c=>{form.css=c;renderForm()},fSave:saveForm,fCancel:leaveForm,back:()=>history.back(),fwd:()=>history.forward(),
   calYear:n=>{calYear+= +n;renderData()},openDay:k=>{goPage('today');goDay(keyDate(k))},period:p=>{period=p;renderData()},
-  anShift:n=>{const d=new Date(anDate),t=midnight();if(period==='day')d.setDate(d.getDate()+ +n);else{d.setDate(1);period==='month'?d.setMonth(d.getMonth()+ +n):d.setFullYear(d.getFullYear()+ +n)}anDate=d>t?t:d;renderData()},
+  anShift:n=>{const d=new Date(anDate),t=midnight();if(period==='day'||period==='week')d.setDate(d.getDate()+n*(period==='week'?7:1));else{d.setDate(1);period==='month'?d.setMonth(d.getMonth()+ +n):d.setFullYear(d.getFullYear()+ +n)}anDate=d>t?t:d;renderData()},
   month:n=>{chartMonth=new Date(chartMonth.getFullYear(),chartMonth.getMonth()+ +n,1);chartDay=null;renderData()},
   chartDay:n=>{const d=new Date(chartDayNow());d.setDate(d.getDate()+ +n);chartDay=d;renderDayLine()},
   backup,restore:()=>$('file').click(),connect,disconnect,legacy
