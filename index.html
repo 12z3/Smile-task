@@ -41,7 +41,14 @@ nav .brand{display:none}
 .tab.on{color:var(--acc)}
 .tab svg.i{width:24px;height:24px}
 
-.page{display:none;padding:calc(var(--st) + 10px) var(--x) calc(var(--nav) + var(--tray) + 24px)}
+main{padding-top:var(--st)}
+/* Горна лента: назад вляво, напред вдясно, винаги на екрана. */
+#topbar{position:sticky;top:var(--st);z-index:29;display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 calc(var(--x) - 12px);background:var(--bg)}
+#topbar button{width:44px;height:44px;display:grid;place-items:center;color:var(--acc);flex:none}
+#topbar button:disabled{color:var(--dim)}
+#topbar>div{min-width:0;text-align:center}
+#topTitle{font-size:18px}
+.page{display:none;padding:4px var(--x) calc(var(--nav) + var(--tray) + 24px)}
 .page.on{display:block}
 h1{font-size:26px;font-weight:800;line-height:1.2}
 h2{font-size:17px;font-weight:700}
@@ -153,7 +160,7 @@ textarea.field{height:112px;padding:10px 12px;resize:none}
 /* Графики */
 .mnav{display:flex;align-items:center;justify-content:space-between}
 .mnav h2{font-size:18px}
-#page-charts>h1{margin-bottom:10px}#page-reasons>p{max-width:620px;margin-bottom:8px}
+#page-reasons>p{max-width:620px;margin-bottom:8px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 12px}
 .stat{background:var(--s1);border-radius:14px;padding:12px 4px;text-align:center}
 .stat b{display:block;font-size:21px;font-weight:800}.stat span{font-size:12px;color:var(--dim)}
@@ -197,15 +204,16 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
   nav .brand{display:block;font-size:22px;font-weight:800;padding:0 12px 18px}
   .tab{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 12px;border-radius:12px;font-size:15px}
   .tab.on{background:#232333}.tab:hover{color:var(--text)}
-  .page{padding-top:28px;padding-bottom:36px;max-width:1240px}
+  #topbar{height:56px}
+  .page{padding-top:12px;padding-bottom:36px;max-width:1240px}
   #page-today.on{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,27vw,360px);gap:28px;align-items:start;max-width:none;padding-right:0;padding-bottom:0;padding-top:0}
-  .t-main{padding:28px 0}
-  .t-side{background:var(--s0);min-height:100dvh;padding:28px 24px}
+  .t-main{padding:8px 0 28px}
+  .t-side{background:var(--s0);min-height:calc(100dvh - 56px);padding:8px 24px 28px}
   #tray{position:static;box-shadow:none;background:none;padding:0;max-height:none;border-radius:0;margin-bottom:24px}
   .srows{max-height:none}.chips{flex-wrap:wrap;margin:0;padding:0}
   .egrid{margin:0;gap:8px}
-  .ecard{min-height:clamp(104px,calc((100dvh - 230px)/4),168px)}.ecard:hover{background:var(--s2)}
-  .ecard .face{--w:clamp(66px,calc((100dvh - 390px)/4),108px)}.ecard .nm{font-size:clamp(13px,1.15vw,15px)}
+  .ecard{min-height:clamp(104px,calc((100dvh - 262px)/4),168px)}.ecard:hover{background:var(--s2)}
+  .ecard .face{--w:clamp(66px,calc((100dvh - 422px)/4),108px)}.ecard .nm{font-size:clamp(13px,1.15vw,15px)}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .wide{grid-column:1/-1}
   .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
   .narrow{max-width:620px}.faces{grid-template-columns:repeat(8,minmax(0,1fr))}
@@ -228,10 +236,13 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
   <button class="tab" data-a="page" data-id="settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Настройки</button>
 </nav>
 <main>
+<header id="topbar"><button id="goBack" data-a="back" aria-label="Назад" title="Назад" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+  <div><h2 id="topTitle"></h2><span class="sync" id="sync" role="status"></span></div>
+  <button id="goFwd" data-a="fwd" aria-label="Напред" title="Напред" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></header>
 <section class="page on" id="page-today">
   <div class="t-main">
     <div class="top"><button class="round" data-a="day" data-id="-1" aria-label="Предишен ден"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="dayhead"><h1 id="dayTitle"></h1><span class="sync" id="sync" role="status"></span></div>
+      <div class="dayhead"><h1 id="dayTitle"></h1></div>
       <button class="round" id="nextDay" data-a="day" data-id="1" aria-label="Следващ ден"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <button class="back" id="toToday" data-a="toToday" hidden>Върни се на днес</button>
     <div class="bal"><b id="net">0</b><div><div class="bar"><i id="barP" style="background:var(--pos)"></i><i id="barN" style="background:var(--negbar)"></i></div>
@@ -249,7 +260,6 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
   <div class="card"><h2>На този ден</h2><div id="onThisDay"></div></div>
 </section>
 <section class="page" id="page-charts">
-  <h1>Графики</h1>
   <div class="mnav"><button class="round" data-a="month" data-id="-1" aria-label="Предишен месец"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mTitle"></h2><button class="round" data-a="month" data-id="1" aria-label="Следващ месец"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="stats"><div class="stat"><b id="sAvg">—</b><span>Среден</span></div><div class="stat"><b id="sMax">—</b><span>Най-висок</span></div><div class="stat"><b id="sMin">—</b><span>Най-нисък</span></div><div class="stat"><b id="sDays">—</b><span>Активни дни</span></div></div>
   <div class="warn" data-warn hidden></div>
@@ -263,7 +273,6 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
   </div>
 </section>
 <section class="page" id="page-analysis">
-  <h1>Анализ</h1>
   <div class="seg narrow" id="period" style="margin-top:12px"></div>
   <div class="mnav" style="margin-bottom:10px"><button class="round" data-a="anShift" data-id="-1" aria-label="Предишен период"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="anLabel"></h2><button class="round" id="anNext" data-a="anShift" data-id="1" aria-label="Следващ период"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="warn" data-warn hidden></div>
@@ -272,17 +281,16 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
     <div class="card"><h2>Връзка с причините</h2><p>Среден баланс на записите със и без дадена причина. Това е съвпадение, а не доказателство.</p><div id="anWhy"></div></div></div>
 </section>
 <section class="page" id="page-emotions">
-  <div class="top"><h1>Моите емоции</h1><button class="pill" data-a="emoNew">Добави</button></div>
+  <div class="top"><p class="muted">Подреди, редактирай, изтрий или добави.</p><button class="pill" data-a="emoNew">Добави</button></div>
   <div class="list" id="emoList"></div><div id="emoHidden"></div>
 </section>
 <section class="page" id="page-form"><div class="narrow" id="form"></div></section>
 <section class="page" id="page-reasons">
-  <div class="top"><h1>Причини</h1><button class="pill" data-a="whyNew">Добави</button></div>
-  <p class="muted">Това са бутоните след „Защо?“. Преименуването важи и за старите записи. Ако искаш съвсем друга причина, изтрий старата и добави нова.</p>
+  <div class="top"><p class="muted">Бутоните след „Защо?“</p><button class="pill" data-a="whyNew">Добави</button></div>
+  <p class="muted">Преименуването важи и за старите записи. Ако искаш съвсем друга причина, изтрий старата и добави нова.</p>
   <div class="narrow" id="whyList"></div><div class="narrow" id="whyHidden"></div>
 </section>
 <section class="page" id="page-settings">
-  <h1 style="margin-bottom:12px">Настройки</h1>
   <div class="narrow">
   <div class="set" style="padding-block:4px"><button class="go" data-a="page" data-id="emotions">Моите емоции<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="go" data-a="page" data-id="reasons">Причини („Защо?“)<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="set"><h2>Резервно копие</h2><p>Един файл с всички записи, емоции и причини. Възстановяването само добавя липсващото и не трие нищо.</p>
@@ -611,7 +619,7 @@ function renderForm(){
   if(!form)return;const old=form.id&&emMap[form.id],used=new Set(emos.map(e=>e.face)),all=[];for(let r=0;r<6;r++)for(let c=0;c<4;c++)all.push(`${c},${r}`);
   const fb=l=>`<div class="faces">${l.map(f=>`<button data-a="fFace" data-id="${f}" class="${form.face===f?'on':''}" aria-pressed="${form.face===f}" aria-label="Рисунка ${all.indexOf(f)+1}">${face(f,50)}</button>`).join('')}</div>`;
   const free=all.filter(f=>!used.has(f)),busy=all.filter(f=>used.has(f));
-  $('form').innerHTML=`<div class="top"><button class="link muted" data-a="page" data-id="emotions">Отказ</button><h1 style="font-size:18px">${old?'Редактирай емоция':'Нова емоция'}</h1><button class="link" data-a="fSave">Запази</button></div>
+  $('form').innerHTML=`<div class="top"><button class="link muted" data-a="fCancel">Отказ</button><button class="link" data-a="fSave">Запази</button></div>
    <div class="fhead" style="--ec:${form.css}"><div class="pv">${face(form.face,76)}</div><label>Име<input class="field" id="fName" maxlength="24" placeholder="Напиши име" value="${esc(form.name)}"></label></div>
    <div class="seg">${[1,0,-1].map(s=>`<button data-a="fSign" data-id="${s}" class="${form.sign===s?'on':''}" aria-pressed="${form.sign===s}">${s>0?'Позитивна':s<0?'Негативна':'Неутрална'}</button>`).join('')}</div>
    <p class="${old&&old.sign!==form.sign?'warn':'muted'}">${old&&old.sign!==form.sign?'При смяна на вида балансът на всички стари записи с тази емоция се преизчислява.':form.sign>0?'Силата се прибавя към баланса.':form.sign<0?'Силата се изважда от баланса.':'Носи 0 и не променя баланса.'}</p>
@@ -623,7 +631,7 @@ function saveForm(){
   if(emos.some(e=>e.id!==form.id&&!e.hidden&&e.name.toLowerCase()===n.toLowerCase())){toast('Вече има такава емоция.');return}
   const i=emos.findIndex(e=>e.id===form.id),x={...form,name:n};
   if(i>=0)emos[i]={...emos[i],name:n,face:x.face,css:x.css,sign:x.sign};else emos.push({...x,id:'x'+newId(),hidden:false});
-  saveCfg();goPage('emotions');toast('Емоцията е запазена');
+  saveCfg();leaveForm();toast('Емоцията е запазена');
 }
 
 /* ═══ КАЛЕНДАР ═══ */
@@ -716,15 +724,34 @@ function showWarn(t){document.querySelectorAll('[data-warn]').forEach(e=>{e.text
 /* Първо се показва наличното на устройството, после прясното от облака. */
 async function renderData(){const p=page,y=pageYear();DATA[p]();if(!fsKey)return showWarn('');
   if(!gotAll&&!gotYears.has(y))showWarn('Данните се зареждат…');await ensureAll(y);if(page!==p||pageYear()!==y)return;DATA[p]();showWarn(loadErr)}
-function goPage(id){
-  if(id==='analysis'&&page!=='analysis')anDate=new Date(viewDate);
+const TITLE={calendar:'Календар',charts:'Графики',analysis:'Анализ',settings:'Настройки',emotions:'Моите емоции',reasons:'Причини'};
+function show(id){
   page=id;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+id));
   const tab=['emotions','form','reasons'].includes(id)?'settings':id;
   document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.id===tab;t.classList.toggle('on',on);on?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')});
+  $('topTitle').hidden=id==='today';$('sync').hidden=id!=='today';$('topTitle').textContent=id==='form'?(form?.id?'Редактирай емоция':'Нова емоция'):TITLE[id]||'';
+  $('goBack').disabled=pos<=0;$('goFwd').disabled=pos>=last;
   if(id==='today')renderToday();else document.documentElement.style.setProperty('--tray','0px');
   if(DATA[id])renderData();if(id==='form')renderForm();if(id==='emotions'||id==='reasons')renderLists();if(id==='settings')showSync();
-  scrollTo(0,0);
 }
+/* Път назад и напред. Стъпките са в историята на браузъра, затова работи и плъзгането от ръба на iPhone.
+   За всяка стъпка се помни какво е било показано: ден, месец, период и място на екрана. */
+let pos=Number(history.state?.pos)||0,last=pos;const seen={};
+const snap=()=>({day:viewKey(),follow,calYear,chartMonth,chartDay,period,anDate,y:scrollY});
+function goPage(id){
+  if(id===page){show(id);scrollTo(0,0);return}
+  seen[pos]=snap();if(id==='analysis')anDate=new Date(viewDate);
+  last=++pos;history.pushState({pos,page:id},'');show(id);scrollTo(0,0);
+}
+addEventListener('popstate',e=>{
+  if(!e.state||!e.state.page)return;if($('dlg').open)$('dlg').close('');
+  seen[pos]=snap();pos=e.state.pos;last=Math.max(last,pos);const s=seen[pos];let id=e.state.page;if(id==='form'&&!form)id='emotions';
+  if(s){({calYear,chartMonth,chartDay,period,anDate}=s);
+    if(id==='today'){const d=s.follow?midnight():keyDate(s.day);if(dayKey(d)!==viewKey()){clearSel();viewDate=d;follow=isToday()}}}
+  show(id);if(id==='today')goDaySync();scrollTo(0,s?s.y:0);
+});
+/* Затваря формата. Готовата форма не остава като стъпка напред. */
+function leaveForm(){form=null;if(pos>0){last=pos-1;history.back()}else goPage('emotions')}
 function renderAll(){if(page==='today')renderToday();else if(DATA[page])DATA[page]();else if(page!=='form')renderLists()}
 
 /* ═══ РЕЗЕРВНО КОПИЕ ═══ */
@@ -785,8 +812,8 @@ const ACT={
   del:async id=>{const k=viewKey();if(!await ask('Да изтрия ли записа?','Записът се изтрива окончателно от всички устройства.','Изтрий',true))return;delRec(k,id);if(editing?.id===id)clearSel();renderToday()},
   emoNew:()=>openForm(null),emoEdit:openForm,emoUp:id=>moveUp(emos,id),emoDel:id=>removeItem('emo',id),emoBack:id=>{emMap[id].hidden=false;saveCfg();renderLists()},
   whyNew:()=>editWhy(null),whyEdit:editWhy,whyUp:id=>moveUp(whys,id),whyDel:id=>removeItem('why',id),whyBack:id=>{whyMap[id].hidden=false;saveCfg();renderLists()},
-  fFace:f=>{form.face=f;renderForm()},fSign:s=>{form.sign=+s;renderForm()},fCss:c=>{form.css=c;renderForm()},fSave:saveForm,
-  calYear:n=>{calYear+= +n;renderData()},openDay:k=>{goDay(keyDate(k));goPage('today')},period:p=>{period=p;renderData()},
+  fFace:f=>{form.face=f;renderForm()},fSign:s=>{form.sign=+s;renderForm()},fCss:c=>{form.css=c;renderForm()},fSave:saveForm,fCancel:leaveForm,back:()=>history.back(),fwd:()=>history.forward(),
+  calYear:n=>{calYear+= +n;renderData()},openDay:k=>{goPage('today');goDay(keyDate(k))},period:p=>{period=p;renderData()},
   anShift:n=>{const d=new Date(anDate),t=midnight();if(period==='day')d.setDate(d.getDate()+ +n);else{d.setDate(1);period==='month'?d.setMonth(d.getMonth()+ +n):d.setFullYear(d.getFullYear()+ +n)}anDate=d>t?t:d;renderData()},
   month:n=>{chartMonth=new Date(chartMonth.getFullYear(),chartMonth.getMonth()+ +n,1);chartDay=null;renderData()},
   chartDay:n=>{const d=new Date(chartDayNow());d.setDate(d.getDate()+ +n);chartDay=d;renderDayLine()},
@@ -806,7 +833,7 @@ setInterval(()=>{if(!document.hidden)refresh(false)},15000);
 /* ═══ СТАРТ ═══ */
 useCfg(LS.get('feelings_em',null));
 {const c=LS.get('feelings_cfg',null);if(c?.key&&c?.prj){fsKey=c.key;fsPrj=c.prj;$('cfgKey').value=fsKey;$('cfgPrj').value=fsPrj}}
-loadStore();renderToday();showSync();refresh(true);
+history.replaceState({pos,page:'today'},'');loadStore();show('today');showSync();refresh(true);
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
