@@ -30,7 +30,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:var(--st);backgro
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,textarea{font:inherit;font-size:17px;color:var(--text)}
+input,textarea{font:inherit;font-size:16px;color:var(--text)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
 
@@ -66,10 +66,10 @@ h2{font-size:17px;font-weight:700}
 .legendrow{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
 .sec{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .egrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 -8px}
-.ecard{position:relative;min-width:0;height:82px;border:2px solid transparent;border-radius:18px;background:var(--s1);
+.ecard{position:relative;min-width:0;min-height:82px;padding:4px 2px;border:2px solid transparent;border-radius:18px;background:var(--s1);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none}
 .ecard.on{border-color:var(--ec);background:color-mix(in srgb,var(--ec) 16%,var(--s1))}
-.ecard .nm{font-size:12px;letter-spacing:-.35px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ecard .nm{font-size:12px;letter-spacing:-.35px;max-width:100%;line-height:1.2;overflow-wrap:anywhere;text-align:center}
 .ecard .n{position:absolute;top:4px;right:4px;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:var(--ink);font-size:13px;font-weight:800;line-height:22px;text-align:center}
 .face{display:block;width:var(--w,52px);height:var(--w,52px);flex:none;background-image:var(--simg);background-size:400% 600%;background-repeat:no-repeat}
 #entries{display:flex;flex-direction:column;gap:8px}
@@ -90,7 +90,7 @@ h2{font-size:17px;font-weight:700}
   padding:12px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -10px 30px rgba(0,0,0,.45);max-height:calc(100dvh - var(--nav) - var(--st) - 60px);overflow-y:auto}
 .srows{display:flex;flex-direction:column;max-height:150px;overflow-y:auto;flex:none}
 .srow{display:flex;align-items:center;gap:10px;min-height:48px;flex:none}
-.srow label{width:96px;font-size:14px;font-weight:600;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis}
+.srow label{width:98px;font-size:14px;line-height:1.2;font-weight:600;letter-spacing:-.2px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .srow b{width:28px;text-align:right;font-size:20px}
 input[type=range]{flex:1;min-width:0;height:44px;-webkit-appearance:none;appearance:none;background:none;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ec) var(--p),var(--s3) var(--p))}
@@ -106,8 +106,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .when{display:flex;gap:8px;align-items:flex-end;flex:none}
 .when label{font-size:13px;color:var(--dim);flex:1}
 .when label.t{flex:0 0 62px}
-.field{display:block;width:100%;height:46px;margin-top:4px;padding:0 10px;border:1px solid #45455E;border-radius:12px;background:var(--s1);-webkit-appearance:none;appearance:none}
-textarea.field{height:120px;padding:10px;resize:vertical}
+.field{display:block;width:100%;height:46px;margin-top:4px;padding:0 10px;border:1px solid #45455E;border-radius:12px;background:var(--s1);min-width:0;-webkit-appearance:none;appearance:none}
+.field:focus{outline:none;border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.field::-webkit-date-and-time-value{text-align:left}
+.when .t .field{text-align:center;padding:0}
+textarea.field{height:112px;padding:10px 12px;resize:none}
 
 /* Списъци и форми */
 .row{display:flex;align-items:center;gap:2px;min-height:60px;border-bottom:1px solid var(--line)}
@@ -141,9 +144,6 @@ textarea.field{height:120px;padding:10px;resize:vertical}
 .card{background:var(--s1);border-radius:18px;padding:16px;min-width:0}
 .card h2{font-size:16px;margin-bottom:4px}
 .card>p{color:var(--dim);font-size:14px;margin-bottom:10px}
-.bars{position:relative;height:170px;display:flex;gap:3px}
-.bars::before{content:'';position:absolute;left:0;right:0;top:85px;height:1px;background:#4A4A62}
-.bars div{flex:1;min-width:0;position:relative}.bars i{position:absolute;left:0;right:0;max-width:40px;margin:0 auto;border-radius:3px}
 .tr{display:flex;align-items:center;gap:10px;min-height:42px}
 .tr .nm{width:108px;font-size:14px;overflow-wrap:anywhere}.tr .g{flex:1}.tr .g i{display:block;height:10px;border-radius:5px}
 .rel{display:grid;grid-template-columns:1fr auto auto;gap:8px 18px;align-items:baseline}
@@ -152,11 +152,13 @@ textarea.field{height:120px;padding:10px;resize:vertical}
 /* Графики */
 .mnav{display:flex;align-items:center;justify-content:space-between}
 .mnav h2{font-size:18px}
+#page-charts>h1{margin-bottom:10px}#page-reasons>p{max-width:620px;margin-bottom:8px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 12px}
 .stat{background:var(--s1);border-radius:14px;padding:12px 4px;text-align:center}
 .stat b{display:block;font-size:21px;font-weight:800}.stat span{font-size:12px;color:var(--dim)}
 .cbox{position:relative;height:210px}
 .cbox .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.cbox.tall{height:300px}
 .yscroll{overflow-x:auto}
 .ytab{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .ytab th,.ytab td{padding:9px 8px;text-align:right;font-size:13px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -169,22 +171,25 @@ textarea.field{height:120px;padding:10px;resize:vertical}
 .set{background:var(--s1);border-radius:18px;padding:16px;margin-bottom:12px}
 .set p{color:var(--dim);margin:4px 0 12px}
 .set label{display:block;font-size:13px;color:var(--dim);margin-bottom:10px}
-.set .big{margin-top:8px}
+.btnrow{display:flex;flex-direction:column;gap:8px}
 .set ol{margin:0 0 12px 20px;color:var(--dim)}
 .go{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:52px;font-weight:600;text-align:left}
 .go+.go{border-top:1px solid var(--line)}
 
-dialog{margin:auto;width:min(360px,calc(100vw - 40px));border:0;border-radius:24px;background:var(--s2);color:var(--text);padding:22px}
+dialog{margin:auto;width:min(380px,calc(100vw - 40px));border:0;border-radius:24px;background:var(--s2);color:var(--text);padding:22px}
 dialog::backdrop{background:rgba(5,5,10,.72)}
-dialog h2{font-size:19px;margin-bottom:8px}
+dialog h2{font-size:18px;margin-bottom:10px}
+dialog .field{margin:0 0 16px}
 dialog p{color:#C6C3D8;margin-bottom:14px;line-height:1.5}
-dialog .big{margin-top:8px;min-height:48px;font-size:16px}
+dialog .btns{display:flex;flex-direction:row-reverse;gap:10px}
+dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
+@media(max-width:999px){dialog{margin-top:max(12dvh,calc(var(--st) + 16px))}}
 #toast{position:fixed;left:20px;right:20px;width:fit-content;margin:0 auto;bottom:calc(var(--nav) + var(--tray) + 14px);transform:translateY(30px);z-index:60;background:#F3F1FA;color:#17131F;font-weight:600;
   border-radius:20px;padding:10px 18px;opacity:0;transition:transform .25s,opacity .25s;pointer-events:none;text-align:center}
 #toast.show{transform:none;opacity:1}
 
 /* Mac и широки екрани */
-@media(min-width:900px){
+@media(min-width:1000px){
   :root{--x:36px;--nav:0px;--tray:0px!important}
   body{padding-left:220px}
   nav{top:0;right:auto;width:220px;height:auto;border:0;padding:28px 16px;display:flex;flex-direction:column;gap:6px}
@@ -192,18 +197,20 @@ dialog .big{margin-top:8px;min-height:48px;font-size:16px}
   .tab{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 12px;border-radius:12px;font-size:15px}
   .tab.on{background:#232333}.tab:hover{color:var(--text)}
   .page{padding-top:28px;padding-bottom:36px;max-width:1240px}
-  #page-today.on{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start;max-width:none;padding-right:0;padding-bottom:0;padding-top:0}
+  #page-today.on{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,27vw,360px);gap:28px;align-items:start;max-width:none;padding-right:0;padding-bottom:0;padding-top:0}
   .t-main{padding:28px 0}
   .t-side{background:var(--s0);min-height:100dvh;padding:28px 24px}
   #tray{position:static;box-shadow:none;background:none;padding:0;max-height:none;border-radius:0;margin-bottom:24px}
   .srows{max-height:none}.chips{flex-wrap:wrap;margin:0;padding:0}
   .egrid{margin:0;gap:8px}
-  .ecard{height:clamp(104px,calc((100dvh - 230px)/4),168px)}.ecard:hover{background:var(--s2)}
-  .ecard .face{--w:clamp(66px,calc((100dvh - 390px)/4),108px)}.ecard .nm{font-size:15px}
+  .ecard{min-height:clamp(104px,calc((100dvh - 230px)/4),168px)}.ecard:hover{background:var(--s2)}
+  .ecard .face{--w:clamp(66px,calc((100dvh - 390px)/4),108px)}.ecard .nm{font-size:clamp(13px,1.15vw,15px)}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .wide{grid-column:1/-1}
   .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
   .narrow{max-width:620px}.faces{grid-template-columns:repeat(8,minmax(0,1fr))}
-  .mos{max-width:760px}.mos>*{height:18px;line-height:18px}.cbox{height:250px}
+  .btnrow{flex-direction:row;flex-wrap:wrap}.btnrow .big{width:auto;min-height:44px;padding:0 22px;font-size:15px}
+  .set .field,.fhead label{max-width:420px}.chip.edit{padding:0 6px}
+  .mos{max-width:760px}.mos>*{height:18px;line-height:18px}.cbox{height:270px}.cbox.tall{height:360px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Листът с 24-те рисунки, непроменен. */
@@ -254,10 +261,12 @@ dialog .big{margin-top:8px;min-height:48px;font-size:16px}
   </div>
 </section>
 <section class="page" id="page-analysis">
-  <h1>Анализ</h1><p class="muted" id="anLabel" style="margin-bottom:10px"></p>
-  <div class="seg narrow" id="period"></div><div class="warn" data-warn hidden></div>
-  <div class="cards"><div class="card"><h2 id="anTitle"></h2><div class="bars" id="anBars"></div><div class="legendrow" id="anAxis"></div></div>
-    <div class="card"><h2>Най-силни емоции</h2><div id="anTop"></div></div>
+  <h1>Анализ</h1>
+  <div class="seg narrow" id="period" style="margin-top:12px"></div>
+  <div class="mnav" style="margin-bottom:10px"><button class="round" data-a="anShift" data-id="-1" aria-label="Предишен период"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="anLabel"></h2><button class="round" id="anNext" data-a="anShift" data-id="1" aria-label="Следващ период"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="warn" data-warn hidden></div>
+  <div class="cards"><div class="card wide"><h2 id="anTitle"></h2><p id="anSum"></p><div class="cbox tall"><canvas id="cAn"></canvas></div></div>
+    <div class="card"><h2>Най-силни емоции</h2><p>Сбор на силата за периода</p><div id="anTop"></div></div>
     <div class="card"><h2>Връзка с причините</h2><p>Среден баланс на записите със и без дадена причина. Това е съвпадение, а не доказателство.</p><div id="anWhy"></div></div></div>
 </section>
 <section class="page" id="page-emotions">
@@ -275,14 +284,14 @@ dialog .big{margin-top:8px;min-height:48px;font-size:16px}
   <div class="narrow">
   <div class="set" style="padding-block:4px"><button class="go" data-a="page" data-id="emotions">Моите емоции<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="go" data-a="page" data-id="reasons">Причини („Защо?“)<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="set"><h2>Резервно копие</h2><p>Един файл с всички записи, емоции и причини. Възстановяването само добавя липсващото и не трие нищо.</p>
-    <button class="big" data-a="backup">Изтегли копие</button><button class="big sec2" data-a="restore">Възстанови от файл</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <div class="btnrow"><button class="big" data-a="backup">Изтегли копие</button><button class="big sec2" data-a="restore">Възстанови от файл</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
   <div class="set"><h2>Синхронизация с Firebase</h2><p id="fbState"></p>
     <ol><li>Отвори console.firebase.google.com и проекта си.</li><li>Избери Project settings, после „Your apps“.</li><li>Копирай apiKey и projectId.</li></ol>
     <label>API Key<input class="field" id="cfgKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <label>Project ID<input class="field" id="cfgPrj" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <button class="big" data-a="connect">Свържи и синхронизирай</button>
+    <div class="btnrow"><button class="big" data-a="connect">Свържи и синхронизирай</button>
     <button class="big sec2" data-a="legacy" id="legacyBtn">Провери за неизпратени стари записи</button>
-    <button class="big sec2" data-a="disconnect">Изчисти конфигурацията</button></div>
+    <button class="big sec2" data-a="disconnect" id="offBtn">Прекъсни връзката</button></div></div>
   </div>
 </section>
 </main>
@@ -331,11 +340,11 @@ let toastT;
 function toast(m,ms=2800){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
 /* Прозорец за потвърждение. Връща обещание с true или false. */
 function ask(title,text,ok,bad){return new Promise(res=>{const d=$('dlg');
-  d.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><button class="big ${bad?'bad':''}" value="1">${esc(ok)}</button><button class="big sec2" value="0">Отказ</button>`;
+  d.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="btns"><button class="big ${bad?'bad':''}" value="1">${esc(ok)}</button><button class="big sec2" value="0">Отказ</button></div>`;
   openDlg(d,v=>res(v==='1'))})}
 /* Прозорец с поле за текст. Връща текста или null. */
 function askText(title,val,max,area){return new Promise(res=>{const d=$('dlg');
-  d.innerHTML=`<h2>${esc(title)}</h2>${area?`<textarea class="field" aria-label="${esc(title)}"></textarea>`:`<input class="field" maxlength="${max}" aria-label="${esc(title)}">`}<button class="big" value="1">Запази</button><button class="big sec2" value="0">Отказ</button>`;
+  d.innerHTML=`<h2>${esc(title)}</h2>${area?`<textarea class="field" aria-label="${esc(title)}"></textarea>`:`<input class="field" maxlength="${max}" aria-label="${esc(title)}">`}<div class="btns"><button class="big" value="1">Запази</button><button class="big sec2" value="0">Отказ</button></div>`;
   const f=d.querySelector('.field');f.value=val;let out=null;f.oninput=()=>{out=f.value};out=val;
   if(!area)f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();d.close('1')}};
   openDlg(d,v=>res(v==='1'?out.trim():null));f.focus()})}
@@ -484,11 +493,15 @@ function ensureAll(y,force){
   })();
 }
 async function pullCfg(){
-  let j;try{j=await call(docUrl('_settings','emotions'))}catch(e){if(e.status===404){if(cfgAt)saveCfg();return}throw e}
-  if(q.some(o=>o.id==='emotions'))return;
+  let j;try{j=await call(docUrl('_settings','emotions'))}catch(e){if(e.status===404){joining=false;if(cfgAt)saveCfg();return}throw e}
+  if(q.some(o=>o.id==='emotions')&&!joining)return;
   let c;try{c=JSON.parse(fromFS(j.fields).json)}catch(e){return}
+  if(joining){joining=false;const e0=emos,w0=whys;q=q.filter(o=>o.id!=='emotions');saveQ();useCfg(c);
+    const e2=e0.filter(e=>!emMap[e.id]),w2=w0.filter(w=>!whyMap[w.id]);emos.push(...e2);whys.push(...w2);index();
+    if(e2.length||w2.length)saveCfg();else LS.set('feelings_em',{at:cfgAt,emos,whys});renderAll();return}
   if(c.at>cfgAt){useCfg(c);LS.set('feelings_em',{at:cfgAt,emos,whys});renderAll()}else if(c.at<cfgAt)saveCfg();
 }
+let joining=false;
 let beat=0,refreshing=false;
 async function refresh(full){
   if(follow&&!isToday()&&!editing&&!Object.keys(sel).length){viewDate=midnight();renderToday()}
@@ -501,7 +514,7 @@ function showSync(){
   if(fsKey){if(syncErr){c='off';t=syncErr+(q.length?`, чакат ${q.length}`:'')}else if(q.length){c='wait';t='Изпраща се'}else{c='on';t='Синхронизирано'}}
   el.className='sync '+c;el.textContent=t;
   $('fbState').textContent=fsKey?`Свързано с „${fsPrj}“. Чакащи промени: ${q.length}.`:'Не е свързано. Данните се пазят само на това устройство.';
-  $('legacyBtn').hidden=!fsKey;
+  $('legacyBtn').hidden=$('offBtn').hidden=!fsKey;
 }
 
 /* ═══ ДНЕС ═══ */
@@ -624,16 +637,22 @@ function renderCalendar(){
 }
 
 /* ═══ АНАЛИЗ ═══ */
+let anDate=midnight();
 function renderAnalysis(){
   $('period').innerHTML=[['day','Ден'],['month','Месец'],['year','Година']].map(([i,t])=>`<button data-a="period" data-id="${i}" class="${period===i?'on':''}" aria-pressed="${period===i}">${t}</button>`).join('');
-  const k=viewKey(),y=k.slice(0,4),pre=period==='day'?k:period==='month'?k.slice(0,7):y,keys=Object.keys(days).filter(d=>d.startsWith(pre)).sort(),recs=keys.flatMap(recsOf);let vals,a,b;
-  $('anLabel').textContent=period==='day'?dateLong(viewDate):period==='month'?`${BGMC[viewDate.getMonth()]} ${y}`:y+' г.';
-  if(period==='day'){vals=recs.map(r=>calcScore(r.emotions).net);a=recs.length?timeStr(recs[0].createdAt):'';b=recs.length>1?timeStr(recs.at(-1).createdAt):'';$('anTitle').textContent='Баланс по час'}
-  else if(period==='month'){const n=new Date(+y,viewDate.getMonth()+1,0).getDate();vals=Array.from({length:n},(_,i)=>netOf(days[`${pre}-${pad(i+1)}`]||[]));a='1';b=n;$('anTitle').textContent='Баланс по дни'}
-  else{vals=BGM.map((_,m)=>mean1(keys.filter(d=>+d.slice(5,7)===m+1).map(d=>netOf(days[d])))||0);a='януари';b='декември';$('anTitle').textContent='Среден баланс по месеци'}
-  const mx=Math.max(1,...vals.map(Math.abs));
-  $('anBars').innerHTML=recs.length?vals.map(v=>{const h=v?Math.max(3,Math.abs(v)/mx*80):0;return `<div title="${sgn(v)}"><i style="height:${h}px;top:${v>=0?85-h:86}px;background:var(${v>=0?'--pos':'--negbar'})"></i></div>`}).join(''):'<p class="empty" style="position:absolute;left:0;right:0;top:30px;text-align:center">Няма записи за този период.</p>';
-  $('anAxis').innerHTML=`<span>${a}</span><span>${b}</span>`;
+  const k=dayKey(anDate),y=+k.slice(0,4),m=anDate.getMonth(),len={day:10,month:7,year:4}[period],pre=k.slice(0,len),keys=Object.keys(days).filter(d=>d.startsWith(pre)&&days[d].length).sort(),recs=keys.flatMap(recsOf);
+  $('anLabel').textContent=period==='day'?dateLong(anDate):period==='month'?`${BGMC[m]} ${y}`:`${y} година`;$('anNext').disabled=pre>=todayKey().slice(0,len);
+  /* lab: надпис под стълба, full: пълно име, vals: стойност или null, ако няма запис, go: ден за отваряне */
+  let lab,full,vals,go=[],x;
+  if(period==='day'){lab=recs.map(r=>timeStr(r.createdAt));full=lab.map(h=>h+' ч.');vals=recs.map(r=>calcScore(r.emotions).net);x='Час на записа';$('anTitle').textContent='Баланс по час'}
+  else if(period==='month'){const n=new Date(y,m+1,0).getDate();lab=Array.from({length:n},(_,i)=>String(i+1));go=lab.map(d=>`${pre}-${pad(d)}`);full=lab.map(d=>dateBG(new Date(y,m,+d)));vals=go.map(d=>days[d]?.length?netOf(days[d]):null);x='Ден от месеца';$('anTitle').textContent='Баланс по дни'}
+  else{lab=BGMC.map(n=>n.slice(0,3));full=BGMC.map(n=>`${n} ${y}`);vals=BGM.map((_,i)=>mean1(keys.filter(d=>+d.slice(5,7)===i+1).map(d=>netOf(days[d]))));x='Месец';$('anTitle').textContent='Среден баланс по месеци'}
+  const have=vals.map((v,i)=>[v,i]).filter(p=>p[0]!==null),hi=have.reduce((a,p)=>!a||p[0]>a[0]?p:a,null),lo=have.reduce((a,p)=>!a||p[0]<a[0]?p:a,null);
+  $('anSum').innerHTML=have.length?`Среден <b class="${cls(mean1(have.map(p=>p[0])))}">${sgn(mean1(have.map(p=>p[0])))}</b>, най-висок <b class="${cls(hi[0])}">${sgn(hi[0])}</b> (${full[hi[1]]}), най-нисък <b class="${cls(lo[0])}">${sgn(lo[0])}</b> (${full[lo[1]]}).${period==='month'?' Докосни стълб, за да видиш деня.':''}`:'';
+  const o=opts(c=>(period==='year'?'Среден баланс: ':'Баланс: ')+sgn(c.raw),false,true,x,'Баланс');o.plugins.tooltip.callbacks.title=c=>full[c[0].dataIndex];
+  o.interaction={mode:'index',intersect:false};o.scales.y.grid.color=c=>c.tick.value===0?'#8C8AA3':'rgba(255,255,255,.07)';
+  if(period==='day'){o.plugins.tooltip.callbacks.afterLabel=c=>Object.entries(recs[c.dataIndex].emotions).map(([i,v])=>(emMap[i]?.name||'Непозната емоция')+' '+v)}
+  draw('cAn',{type:'bar',data:{labels:lab,datasets:[{data:vals,backgroundColor:vals.map(v=>v>=0?'#34C9A8':'#EF6A5B'),borderRadius:4,maxBarThickness:56}]},options:o,plugins:[barValues]},have.length?'':'Няма записи за този период');
   const em={};recs.forEach(r=>Object.entries(r.emotions).forEach(([i,v])=>{if(emMap[i])em[i]=(em[i]||0)+v}));const top=Object.entries(em).sort((p,r)=>r[1]-p[1]).slice(0,5);
   $('anTop').innerHTML=top.length?top.map(([i,v])=>`<div class="tr">${face(emMap[i].face,34)}<span class="nm">${esc(emMap[i].name)}</span><span class="g"><i style="width:${v/top[0][1]*100}%;background:${emMap[i].css}"></i></span><b>${v}</b></div>`).join(''):'<p class="empty">Още няма записи.</p>';
   const rel=whys.map(w=>{const w1=recs.filter(r=>(r.why||[]).includes(w.id)),w0=recs.filter(r=>!(r.why||[]).includes(w.id)),m=l=>mean1(l.map(r=>calcScore(r.emotions).net));return{w,n:w1.length,x:m(w1),o:m(w0)}}).filter(x=>x.n);
@@ -649,9 +668,14 @@ function draw(id,cfg,msg){
   if(msg){el.style.visibility='hidden';box.insertAdjacentHTML('beforeend',`<p class="empty">${esc(msg)}</p>`);return}
   ch[id]=new Chart(el.getContext('2d'),cfg);
 }
-const opts=(tip,legend,zero)=>({responsive:true,maintainAspectRatio:false,animation:matchMedia('(prefers-reduced-motion:reduce)').matches?false:{duration:300},
+/* Изписва стойността над или под всеки стълб, ако има място за нея. */
+const barValues={id:'barValues',afterDatasetsDraw(c){const v=c.data.datasets[0].data,g=c.ctx,x=c.scales.x;g.save();g.font='600 12px -apple-system,Arial,sans-serif';
+  if(Math.max(...v.map(n=>n==null?0:g.measureText(sgn(n)).width))+4>x.width/v.length){g.restore();return}g.textAlign='center';g.fillStyle='#F3F1FA';
+  c.getDatasetMeta(0).data.forEach((e,i)=>{if(v[i]===null||v[i]===undefined)return;const up=v[i]>=0;g.textBaseline=up?'bottom':'top';g.fillText(sgn(v[i]),e.x,e.y+(up?-4:4))});g.restore()}};
+const axT=t=>t?{display:true,text:t,color:TICK,font:{size:12}}:{display:false};
+const opts=(tip,legend,zero,xt,yt='Баланс')=>({responsive:true,maintainAspectRatio:false,animation:matchMedia('(prefers-reduced-motion:reduce)').matches?false:{duration:300},
   plugins:{legend:legend?{display:true,labels:{color:TICK,font:{size:12},boxWidth:14,usePointStyle:true}}:{display:false},tooltip:{callbacks:{label:tip}}},
-  scales:{x:{ticks:{color:TICK,font:{size:11}},grid:{display:false}},y:{beginAtZero:!!zero,grace:zero?0:'8%',ticks:{color:TICK,font:{size:11},precision:0},grid:{color:'rgba(255,255,255,.07)'},border:{display:false}}}});
+  scales:{x:{title:axT(xt),ticks:{color:TICK,font:{size:12},maxRotation:0,autoSkipPadding:6},grid:{display:false}},y:{title:axT(yt),beginAtZero:!!zero,grace:'10%',ticks:{color:TICK,font:{size:12},precision:0,callback:v=>sgn(v)},grid:{color:'rgba(255,255,255,.07)'},border:{display:false}}}});
 const dots=a=>a.map(v=>v>0?'#4ade80':v<0?'#f87171':'#a78bfa');
 const lineBox=(data,c,more)=>({data,borderColor:c,backgroundColor:c+'33',borderWidth:2.5,fill:true,tension:.3,pointBackgroundColor:dots(data),...more});
 function chartDayNow(){if(chartDay)return chartDay;const v=viewDate;if(v.getFullYear()===chartMonth.getFullYear()&&v.getMonth()===chartMonth.getMonth())return v;
@@ -659,23 +683,23 @@ function chartDayNow(){if(chartDay)return chartDay;const v=viewDate;if(v.getFull
 function renderDayLine(){
   const d=chartDayNow(),r=recsOf(dayKey(d)),v=r.map(x=>calcScore(x.emotions).net),first=chartMonth,last=new Date(chartMonth.getFullYear(),chartMonth.getMonth()+1,0),t=midnight();
   $('chDayLabel').textContent=dateBG(d);$('chPrev').disabled=d<=first;$('chNext').disabled=d>=(t<last?t:last);
-  draw('cTodayLine',{type:'line',data:{labels:r.map(x=>timeStr(x.createdAt)),datasets:[lineBox(v,'#fb923c',{pointRadius:6,pointHoverRadius:9})]},options:opts(c=>['Баланс: '+sgn(c.raw),...(r[c.dataIndex].note?['Бележка: '+r[c.dataIndex].note]:[])])},r.length?'':'Няма записи за този ден');
+  draw('cTodayLine',{type:'line',data:{labels:r.map(x=>timeStr(x.createdAt)),datasets:[lineBox(v,'#fb923c',{pointRadius:6,pointHoverRadius:9})]},options:opts(c=>['Баланс: '+sgn(c.raw),...(r[c.dataIndex].note?['Бележка: '+r[c.dataIndex].note]:[])],false,false,'Час на записа')},r.length?'':'Няма записи за този ден');
 }
 function renderCharts(){
   const y=chartMonth.getFullYear(),m=chartMonth.getMonth(),pre=`${y}-${pad(m+1)}`,n=new Date(y,m+1,0).getDate(),lab=Array.from({length:n},(_,i)=>i+1);
   $('mTitle').textContent=`${BGMC[m]} ${y}`;
-  const get=d=>days[`${pre}-${pad(d)}`],vals=lab.filter(d=>get(d)?.length).map(d=>netOf(get(d))),by=lab.map(d=>netOf(get(d)||[]));
+  const get=d=>days[`${pre}-${pad(d)}`],vals=lab.filter(d=>get(d)?.length).map(d=>netOf(get(d))),by=lab.map(d=>get(d)?.length?netOf(get(d)):null);
   const f=v=>v===null||v===undefined?'—':sgn(v),none=vals.length?'':'Няма записи за месеца';
   $('sAvg').textContent=f(mean1(vals));$('sMax').textContent=vals.length?f(Math.max(...vals)):'—';$('sMin').textContent=vals.length?f(Math.min(...vals)):'—';$('sDays').textContent=vals.length||'—';
   renderDayLine();
-  let run=0;const acc=by.map(v=>run+=v);
-  draw('cAccum',{type:'line',data:{labels:lab,datasets:[lineBox(acc,'#4ade80',{pointRadius:acc.map(v=>v?3:1),pointHoverRadius:6})]},options:opts(c=>'Натрупан баланс: '+sgn(c.raw))},none);
-  draw('cDay',{type:'bar',data:{labels:lab,datasets:[{data:by,backgroundColor:by.map(v=>v>=0?'rgba(74,222,128,.75)':'rgba(248,113,113,.75)'),borderRadius:5}]},options:opts(c=>'Баланс: '+sgn(c.raw))},none);
+  let run=0;const lastD=pre===todayKey().slice(0,7)?new Date().getDate():n,acc=by.map((v,i)=>i<lastD?run+=v:null);
+  draw('cAccum',{type:'line',data:{labels:lab,datasets:[lineBox(acc,'#4ade80',{pointRadius:acc.map(v=>v?3:1),pointHoverRadius:6})]},options:opts(c=>'Натрупан баланс: '+sgn(c.raw),false,true,'Ден от месеца','Натрупан баланс')},none);
+  draw('cDay',{type:'bar',data:{labels:lab,datasets:[{data:by,backgroundColor:by.map(v=>v>=0?'rgba(74,222,128,.75)':'rgba(248,113,113,.75)'),borderRadius:5}]},plugins:[barValues],options:opts(c=>'Баланс: '+sgn(c.raw),false,true,'Ден от месеца')},none);
   const em={};lab.forEach(d=>(get(d)||[]).forEach(r=>Object.entries(r.emotions).forEach(([i,v])=>{if(emMap[i])em[i]=(em[i]||0)+v})));const top=Object.entries(em).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  draw('cEmo',{type:'bar',data:{labels:top.map(([i])=>emMap[i].name),datasets:[{data:top.map(x=>x[1]),backgroundColor:top.map(([i])=>emMap[i].css+'BB'),borderColor:top.map(([i])=>emMap[i].css),borderWidth:1,borderRadius:6}]},options:opts(c=>'Сбор: '+c.raw,false,true)},top.length?'':'Няма записи за месеца');
+  draw('cEmo',{type:'bar',data:{labels:top.map(([i])=>emMap[i].name),datasets:[{data:top.map(x=>x[1]),backgroundColor:top.map(([i])=>emMap[i].css+'BB'),borderColor:top.map(([i])=>emMap[i].css),borderWidth:1,borderRadius:6}]},options:opts(c=>'Сбор: '+c.raw,false,true,'','Сбор на силата')},top.length?'':'Няма записи за месеца');
   const st=BGM.map((_,i)=>{const v=Object.keys(days).filter(k=>k.startsWith(`${y}-${pad(i+1)}`)&&days[k].length).map(k=>netOf(days[k]));return v.length?{avg:mean1(v),max:Math.max(...v),min:Math.min(...v)}:null});
   const l=(label,key,c)=>({label,data:st.map(s=>s?s[key]:null),borderColor:c,backgroundColor:c,pointBackgroundColor:c,fill:false,tension:.3,borderWidth:2.5,pointRadius:3,pointHoverRadius:6,spanGaps:false});
-  draw('cYearLine',{type:'line',data:{labels:BGMC.map(x=>x.slice(0,3)),datasets:[l('Максимум','max','#4ade80'),l('Средна','avg','#a78bfa'),l('Минимум','min','#f87171')]},options:opts(c=>`${c.dataset.label}: ${c.raw===null?'—':sgn(c.raw)}`,true)},st.some(Boolean)?'':'Няма записи за годината');
+  draw('cYearLine',{type:'line',data:{labels:BGMC.map(x=>x.slice(0,3)),datasets:[l('Максимум','max','#4ade80'),l('Средна','avg','#a78bfa'),l('Минимум','min','#f87171')]},options:opts(c=>`${c.dataset.label}: ${c.raw===null?'—':sgn(c.raw)}`,true,false,'Месец')},st.some(Boolean)?'':'Няма записи за годината');
   $('yTitle').textContent='Годишен обзор '+y;
   $('ytab').innerHTML=`<tr><th></th>${BGMC.map((x,i)=>`<th scope="col" class="${i===m?'cur':''}">${x.slice(0,3)}</th>`).join('')}</tr>`+[['Средно','avg'],['Макс','max'],['Мин','min']].map(([t,k])=>`<tr><th scope="row">${t}</th>${st.map((s,i)=>`<td class="${s?cls(s[k]):''} ${i===m?'cur':''}">${s?sgn(s[k]):'—'}</td>`).join('')}</tr>`).join('');
   const cur=$('ytab').querySelector('.cur');$('ytab').parentElement.scrollLeft=cur.offsetLeft-150;
@@ -683,12 +707,13 @@ function renderCharts(){
 
 /* ═══ НАВИГАЦИЯ ═══ */
 const DATA={calendar:renderCalendar,charts:renderCharts,analysis:renderAnalysis};
-const pageYear=()=>page==='calendar'?calYear:page==='charts'?chartMonth.getFullYear():viewDate.getFullYear();
+const pageYear=()=>page==='calendar'?calYear:page==='charts'?chartMonth.getFullYear():anDate.getFullYear();
 function showWarn(t){document.querySelectorAll('[data-warn]').forEach(e=>{e.textContent=t;e.hidden=!t})}
 /* Първо се показва наличното на устройството, после прясното от облака. */
 async function renderData(){const p=page,y=pageYear();DATA[p]();if(!fsKey)return showWarn('');
   if(!gotAll&&!gotYears.has(y))showWarn('Данните се зареждат…');await ensureAll(y);if(page!==p||pageYear()!==y)return;DATA[p]();showWarn(loadErr)}
 function goPage(id){
+  if(id==='analysis'&&page!=='analysis')anDate=new Date(viewDate);
   page=id;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+id));
   const tab=['emotions','form','reasons'].includes(id)?'settings':id;
   document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.id===tab;t.classList.toggle('on',on);on?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')});
@@ -735,7 +760,7 @@ async function legacy(){
 function resetSync(){gotAll=false;gotAllAt=0;gotYears.clear();syncErr='';loadErr='';rev++;loadStore();clearSel()}
 function connect(){
   const k=$('cfgKey').value.trim(),p=$('cfgPrj').value.trim();if(!k||!p){toast('Попълни API Key и Project ID.');return}
-  fsKey=k;fsPrj=p;LS.set('feelings_cfg',{key:k,prj:p});resetSync();showSync();
+  fsKey=k;fsPrj=p;LS.set('feelings_cfg',{key:k,prj:p});resetSync();joining=true;showSync();
   refresh(true).then(()=>toast(syncErr||'Свързано'));
 }
 async function disconnect(){
@@ -757,6 +782,7 @@ const ACT={
   whyNew:()=>editWhy(null),whyEdit:editWhy,whyUp:id=>moveUp(whys,id),whyDel:id=>removeItem('why',id),whyBack:id=>{whyMap[id].hidden=false;saveCfg();renderLists()},
   fFace:f=>{form.face=f;renderForm()},fSign:s=>{form.sign=+s;renderForm()},fCss:c=>{form.css=c;renderForm()},fSave:saveForm,
   calYear:n=>{calYear+= +n;renderData()},openDay:k=>{goDay(keyDate(k));goPage('today')},period:p=>{period=p;renderData()},
+  anShift:n=>{const d=new Date(anDate),t=midnight();if(period==='day')d.setDate(d.getDate()+ +n);else{d.setDate(1);period==='month'?d.setMonth(d.getMonth()+ +n):d.setFullYear(d.getFullYear()+ +n)}anDate=d>t?t:d;renderData()},
   month:n=>{chartMonth=new Date(chartMonth.getFullYear(),chartMonth.getMonth()+ +n,1);chartDay=null;renderData()},
   chartDay:n=>{const d=new Date(chartDayNow());d.setDate(d.getDate()+ +n);chartDay=d;renderDayLine()},
   backup,restore:()=>$('file').click(),connect,disconnect,legacy
