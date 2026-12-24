@@ -58,6 +58,7 @@ h2{font-size:17px;font-weight:700}
 .sync{font-size:13px;color:var(--dim);display:inline-flex;align-items:center;gap:6px}
 .sync::before{content:'';width:8px;height:8px;border-radius:4px;background:#8C8AA3}
 .sync.on::before{background:var(--pos)}.sync.wait::before{background:var(--acc)}.sync.off::before{background:var(--negbar)}
+.back{display:block;margin:-4px auto 8px;min-height:44px;padding:0 20px;border-radius:22px;background:var(--s2);color:var(--acc);font-weight:600}
 .bal{display:flex;align-items:center;gap:18px;margin-bottom:6px}
 .bal b{font-size:44px;line-height:1;font-weight:800;letter-spacing:-1px;min-width:74px}
 .bal>div{flex:1}
@@ -232,6 +233,7 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
     <div class="top"><button class="round" data-a="day" data-id="-1" aria-label="Предишен ден"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="dayhead"><h1 id="dayTitle"></h1><span class="sync" id="sync" role="status"></span></div>
       <button class="round" id="nextDay" data-a="day" data-id="1" aria-label="Следващ ден"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <button class="back" id="toToday" data-a="toToday" hidden>Върни се на днес</button>
     <div class="bal"><b id="net">0</b><div><div class="bar"><i id="barP" style="background:var(--pos)"></i><i id="barN" style="background:var(--negbar)"></i></div>
       <div class="legendrow"><span>Позитивно <span id="vPos">0</span></span><span>Негативно <span id="vNeg">0</span></span></div></div></div>
     <div class="sec"><h2>Как се чувстваш?</h2><button class="link" data-a="page" data-id="emotions">Промени емоциите</button></div>
@@ -521,7 +523,7 @@ function showSync(){
 const face=(f,w)=>{const[c,r]=f.split(',');return `<span class="face" aria-hidden="true" style="${w?`--w:${w}px;`:''}background-position:${c/3*100}% ${r/5*100}%"></span>`};
 function renderToday(){
   $('dayTitle').textContent=viewDate.getFullYear()===new Date().getFullYear()?dateBG(viewDate):dateLong(viewDate);
-  $('nextDay').disabled=isToday();renderGrid();renderTray();renderEntries();renderScore();
+  $('nextDay').disabled=$('toToday').hidden=isToday();renderGrid();renderTray();renderEntries();renderScore();
 }
 function renderGrid(){
   $('egrid').innerHTML=emos.filter(e=>!e.hidden||e.id in sel).map(e=>{const on=e.id in sel;
@@ -554,7 +556,9 @@ function entryHTML(r,acts){
 }
 function renderEntries(){const r=recsOf(viewKey()).reverse();$('entries').innerHTML=r.length?r.map(x=>entryHTML(x,true)).join(''):`<p class="empty">Няма записи за ${isToday()?'днес':'този ден'}. Докосни емоция и запази.</p>`}
 function clearSel(){sel={};why=[];editing=null;$('tray').innerHTML=''}
-function goDay(d){if(d>midnight())return;viewDate=d;follow=isToday();clearSel();renderToday();
+function goDay(d){if(d>midnight())return;viewDate=d;follow=isToday();clearSel();renderToday();goDaySync()}
+/* Изтегля прясното за показания ден. */
+function goDaySync(){
   if(fsKey)pullDay(viewKey()).then(()=>{syncErr='';showSync();if(page==='today'){renderEntries();renderScore()}}).catch(e=>{syncErr=e.message;showSync()})}
 function save(){
   if(!Object.keys(sel).length)return;let rec,day=viewKey(),from=[];
@@ -771,7 +775,8 @@ async function disconnect(){
 /* ═══ ДЕЙСТВИЯ ═══ */
 const find=id=>(days[viewKey()]||[]).find(r=>r._id===id);
 const ACT={
-  page:id=>goPage(id),day:n=>{const d=new Date(viewDate);d.setDate(d.getDate()+ +n);goDay(d)},
+  page:id=>{if(id==='today'&&!isToday()&&(page==='today'||!(editing||Object.keys(sel).length))){clearSel();viewDate=midnight();follow=true}goPage(id);if(id==='today')goDaySync()},
+  toToday:()=>goDay(midnight()),day:n=>{const d=new Date(viewDate);d.setDate(d.getDate()+ +n);goDay(d)},
   toggle:id=>{if(id in sel)delete sel[id];else sel[id]=5;renderGrid();renderTray();renderScore()},
   why:id=>{why=why.includes(id)?why.filter(w=>w!==id):[...why,id];renderTray()},save,
   edit:id=>{const r=find(id);if(!r)return;clearSel();sel={...r.emotions};why=[...(r.why||[])];editing={id,day:viewKey()};renderToday();scrollTo(0,0)},
