@@ -202,30 +202,14 @@ dialog .big{flex:1;width:auto;min-height:46px;font-size:16px;padding:0 12px}
 
 /* На телефон редът с датата остава горе и при записите. */
 @media(max-width:999px){.t-main,.t-side{display:contents}}
-/* Mac и широки екрани */
-@media(min-width:1000px){
-  :root{--x:36px;--nav:0px;--tray:0px!important}
-  body{padding-left:220px}
-  nav{top:0;right:auto;width:220px;height:auto;border:0;padding:28px 16px;display:flex;flex-direction:column;gap:6px}
-  nav .brand{display:block;font-size:22px;font-weight:800;padding:0 12px 18px}
-  .tab{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 12px;border-radius:12px;font-size:15px}
-  .tab.on{background:#232333}.tab:hover{color:var(--text)}
-  :root{--bar:56px}
-  .page{padding-top:12px;padding-bottom:36px;max-width:1240px}
-  #page-today.on{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,27vw,360px);gap:28px;align-items:start;max-width:none;padding-right:0;padding-bottom:0;padding-top:0}
-  .t-main{padding:0 0 28px}.t-main .pin{margin:0 0 8px;padding:4px 0}
-  .t-side{background:var(--s0);min-height:calc(100dvh - 56px);padding:8px 24px 28px}
-  #tray{position:static;box-shadow:none;background:none;padding:0;max-height:none;border-radius:0;margin-bottom:24px}
-  .srows{max-height:none}.chips{flex-wrap:wrap;margin:0;padding:0}
-  .egrid{margin:0;gap:8px}
-  .ecard{min-height:clamp(104px,calc((100dvh - 262px)/4),168px)}.ecard:hover{background:var(--s2)}
-  .ecard .face{--w:clamp(66px,calc((100dvh - 422px)/4),108px)}.ecard .nm{font-size:clamp(13px,1.15vw,15px)}
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .wide{grid-column:1/-1}
-  .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
-  .narrow{max-width:620px}.faces{grid-template-columns:repeat(8,minmax(0,1fr))}
-  .btnrow{flex-direction:row;flex-wrap:wrap}.btnrow .big{width:auto;min-height:44px;padding:0 22px;font-size:15px}
-  .set .field,.fhead label{max-width:420px}.chip.edit{padding:0 6px}
-  .mos{max-width:760px}.mos>*{height:18px;line-height:18px}.cbox{height:270px}.cbox.tall{height:360px}
+/* Mac: същата подредба като на телефона, в колона колкото екрана на iPhone (402 точки).
+   Условието за мишка или тъчпад изключва телефона, затова правилата тук никога не стигат до него. */
+@media(min-width:500px) and (hover:hover) and (pointer:fine){
+  body{max-width:402px;margin:0 auto}
+  nav,#tray{left:50%;right:auto;width:402px;margin-left:-201px}
+  #toast{left:calc(50% - 181px);right:calc(50% - 181px)}
+  .t-main,.t-side{display:contents}
+  dialog{width:362px;margin-top:max(12dvh,16px)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Листът с 24-те рисунки, непроменен. */
@@ -663,7 +647,7 @@ function span(){const y=anDate.getFullYear(),m=anDate.getMonth(),d=anDate.getDat
 const mouse=()=>matchMedia('(hover:hover)').matches;
 const hint=w=>mouse()?`Щракни в графиката, за да отвориш ${w}.`:`Докосни за стойността и още веднъж, за да отвориш ${w}.`;
 /* Отваря ден от графика. На телефон превърта до записите, на Mac те са отдясно. */
-function openRecords(k){if(k>todayKey())return;goPage('today');goDay(keyDate(k));if(recsOf(k).length&&innerWidth<1000)$('dayRecs').scrollIntoView()}
+function openRecords(k){if(k>todayKey())return;goPage('today');goDay(keyDate(k));if(recsOf(k).length)$('dayRecs').scrollIntoView()}
 /* Отваря месец в „Анализ“ като нова стъпка, за да работи стрелката назад. */
 function openMonth(y,m){const d=new Date(y,m,1);if(d>midnight())return;seen[pos]=snap();last=++pos;history.pushState({pos,page:'analysis'},'');period='month';anDate=d;show('analysis');scrollTo(0,0)}
 function renderAnalysis(){
